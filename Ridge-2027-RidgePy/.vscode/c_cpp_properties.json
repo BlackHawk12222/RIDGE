@@ -1,0 +1,34 @@
+{
+  "configurations": [
+    {
+      "name": "PROS Project",
+      "includePath": [
+        "${workspaceFolder}/firmware/include",
+        "${workspaceFolder}/firmware/include/micropython",
+        "${workspaceFolder}/firmware/include/micropython/py",
+        "${workspaceFolder}/firmware/include/micropython/extmod",
+        "${workspaceFolder}/firmware/include/vex",
+        "c:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Ridge-2027-RidgePy\\include"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE",
+        "_POSIX_THREADS",
+        "_UNIX98_THREAD_MUTEX_ATTRIBUTES"
+      ],
+      "compilerPath": "c:\\Users\\MicaS\\AppData\\Roaming\\Code\\User\\globalStorage\\sigbots.pros\\install\\pros-toolchain-windows\\usr\\bin\\arm-none-eabi-g++",
+      "cStandard": "gnu11",
+      "cppStandard": "gnu++20",
+      "intelliSenseMode": "gcc-arm",
+      "browse": {
+        "path": [
+          "c:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Ridge-2027-RidgePy"
+        ],
+        "limitSymbolsToIncludedHeaders": true,
+        "databaseFilename": ""
+      }
+    }
+  ],
+  "version": 4
+}

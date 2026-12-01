@@ -1,0 +1,21 @@
+{
+	"python.analysis.diagnosticMode": "workspace",
+	"python.analysis.typeCheckingMode": "basic",
+	"python-envs.defaultEnvManager": "ms-python.python:system",
+	"python.analysis.extraPaths": [
+        "${workspaceFolder}/py",
+        "${workspaceFolder}/tools"
+    ],
+    "python.analysis.exclude": [
+        "**/micropython/**",
+        "**/bin/**",
+        "**/build/**"
+    ],
+    "C_Cpp.files.exclude": {
+        "**/genhdr/**": true
+    },
+      "python.analysis.stubPath": "tools",
+      "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingModuleSource": "none"
+      }
+}
