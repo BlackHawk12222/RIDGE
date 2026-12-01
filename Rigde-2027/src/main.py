@@ -321,6 +321,7 @@ class robot():
                     self.liftRaised = False
                     
                     grabber.set(False)
+                    liftGroup.set_velocity(50,PERCENT)
                     liftGroup.spin_to_position(0, DEGREES, 100, PERCENT, False)
                     Claw.spin_to_position(-40, DEGREES)  # Set to -40 to take out slack in Claw.
 
@@ -334,6 +335,7 @@ class robot():
                     controller_1.screen.print("running")
 
                     grabber.set(False)
+                    liftGroup.set_velocity(100, PERCENT)
                     liftGroup.spin_to_position(0, DEGREES)
                     Claw.spin_to_position(-40, DEGREES)  # Set to -40 to take out slack in Claw.
 
@@ -574,8 +576,10 @@ class MotorTicks:
         if comp.is_driver_control():
             if not Loading:
                 if controller_1.buttonL1.pressing():
+                    liftGroup.set_velocity(100, PERCENT)
                     liftGroup.spin(FORWARD)
                 elif controller_1.buttonL2.pressing():
+                    liftGroup.set_velocity(50, PERCENT)
                     liftGroup.spin(REVERSE)
                 else:
                     liftGroup.stop()
