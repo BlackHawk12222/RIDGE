@@ -402,6 +402,8 @@ liftUp = False
 RunAuto = False
 """Bool for runnig auto in driver control."""
 
+comp: Competition
+
 # BEGIN CODE HERE
 
 
@@ -769,6 +771,8 @@ class MotorTicks:
         ### Returns:
         None;
         """
+
+        global comp, Loading
 
         if comp.is_driver_control():
             if not Loading:
@@ -2008,6 +2012,8 @@ VS = Thread( vs_setup )
 claw  = Thread( K56721.autoload )
 if brain.sdcard.is_inserted():
     failed = False
+    CC_display(CC_display_callback)
+    lift_run(liftTick_callback) 
     try:
         comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 50.8, StickType = "Tank", AtonFunc = auto)
     except Exception as e:
@@ -2019,6 +2025,8 @@ else:
     controller_1.rumble("_-_")
 
     comp = Competition(driver,auto)
+    CC_display(CC_display_callback)
+    lift_run(liftTick_callback) 
 )PY_EOF";
 
 constexpr const char* main_py = file_1;

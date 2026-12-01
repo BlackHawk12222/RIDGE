@@ -5,12 +5,15 @@
             "-c",
             "-target",
             "armv7ar-none-none-eabi",
-            "-isystem/home/manmadeplayer81/.config/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-linux/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include/c++/14.3.1",
-            "-isystem/home/manmadeplayer81/.config/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-linux/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include/c++/14.3.1/arm-none-eabi/thumb/v7-a+simd/hard",
-            "-isystem/home/manmadeplayer81/.config/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-linux/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include/c++/14.3.1/backward",
-            "-isystem/home/manmadeplayer81/.config/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-linux/bin/../lib/gcc/arm-none-eabi/14.3.1/include",
-            "-isystem/home/manmadeplayer81/.config/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-linux/bin/../lib/gcc/arm-none-eabi/14.3.1/include-fixed",
-            "-isystem/home/manmadeplayer81/.config/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-linux/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include",
+            "-fno-ms-extensions",
+            "-fno-ms-compatibility",
+            "-fno-delayed-template-parsing",
+            "-isystemC:/Users/MicaS/AppData/Roaming/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-windows/usr/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include/c++/14.3.1",
+            "-isystemC:/Users/MicaS/AppData/Roaming/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-windows/usr/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include/c++/14.3.1/arm-none-eabi/thumb/v7-a+simd/hard",
+            "-isystemC:/Users/MicaS/AppData/Roaming/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-windows/usr/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include/c++/14.3.1/backward",
+            "-isystemC:/Users/MicaS/AppData/Roaming/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-windows/usr/bin/../lib/gcc/arm-none-eabi/14.3.1/include",
+            "-isystemC:/Users/MicaS/AppData/Roaming/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-windows/usr/bin/../lib/gcc/arm-none-eabi/14.3.1/include-fixed",
+            "-isystemC:/Users/MicaS/AppData/Roaming/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-windows/usr/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include",
             "-iquote./firmware/include",
             "-iquote./firmware/include/micropython",
             "-iquote./firmware/include/micropython/py",
@@ -36,9 +39,9 @@
             "--std=gnu++26",
             "-o",
             "bin/main.cpp.o",
-            "firmware/src/main.cpp"
+            "firmware\\src\\main.cpp"
         ],
-        "directory": "/home/manmadeplayer81/Documents/RIDGE/Ridge-2027-RidgePy",
-        "file": "firmware/src/main.cpp"
+        "directory": "C:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Ridge-2027-RidgePy",
+        "file": "firmware\\src\\main.cpp"
     }
 ]

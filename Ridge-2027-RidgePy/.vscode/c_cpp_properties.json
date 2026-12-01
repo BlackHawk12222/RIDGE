@@ -4,20 +4,21 @@
       "name": "PROS Project",
       "includePath": [
         "${workspaceFolder}/**",
-        "/home/manmadeplayer81/Documents/RIDGE/Ridge-2027-RidgePy/include"
+        "/home/manmadeplayer81/Documents/RIDGE/Ridge-2027-RidgePy/include",
+        "c:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Ridge-2027-RidgePy\\include"
       ],
       "defines": [
         "_DEBUG",
         "UNICODE",
         "_UNICODE"
       ],
-      "compilerPath": "/home/manmadeplayer81/.config/Code/User/globalStorage/sigbots.pros/install/pros-toolchain-linux/bin/arm-none-eabi-g++",
+      "compilerPath": "c:\\Users\\MicaS\\AppData\\Roaming\\Code\\User\\globalStorage\\sigbots.pros\\install\\pros-toolchain-windows\\usr\\bin\\arm-none-eabi-g++",
       "cStandard": "gnu11",
       "cppStandard": "gnu++20",
       "intelliSenseMode": "gcc-arm",
       "browse": {
         "path": [
-          "/home/manmadeplayer81/Documents/RIDGE/Ridge-2027-RidgePy"
+          "c:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Ridge-2027-RidgePy"
         ],
         "limitSymbolsToIncludedHeaders": true,
         "databaseFilename": ""

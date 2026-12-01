@@ -173,13 +173,13 @@ bin/main.cpp.o: firmware/src/main.cpp firmware/include/main.h \
  firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/lv_obj_event.h \
  firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../misc/lv_event.h \
  firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/lv_indev.h \
- firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/lv_group.h \
- firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/../lv_conf_internal.h \
- firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/../misc/lv_types.h \
- firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/../misc/lv_ll.h \
- firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../misc/lv_area.h \
- firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../misc/lv_timer.h \
- firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../misc/lv_event.h \
+ c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/core/lv_group.h \
+ c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/lv_conf_internal.h \
+ c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_types.h \
+ c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_ll.h \
+ c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_area.h \
+ c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_timer.h \
+ c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_event.h \
  firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/lv_group.h \
  firmware/include/liblvgl/core/../stdlib/builtin/lv_tlsf.h \
  firmware/include/liblvgl/core/../stdlib/builtin/../../lv_conf_internal.h \
@@ -918,13 +918,13 @@ firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/
 firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/lv_obj_event.h:
 firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../misc/lv_event.h:
 firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/lv_indev.h:
-firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/lv_group.h:
-firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/../lv_conf_internal.h:
-firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/../misc/lv_types.h:
-firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../core/../misc/lv_ll.h:
-firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../misc/lv_area.h:
-firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../misc/lv_timer.h:
-firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/../indev/../misc/lv_event.h:
+c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/core/lv_group.h:
+c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/lv_conf_internal.h:
+c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_types.h:
+c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_ll.h:
+c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_area.h:
+c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_timer.h:
+c:/Users/MicaS/OneDrive/Documents/GitHub/RIDGE/Ridge-2027-RidgePy/firmware/include/liblvgl/misc/lv_event.h:
 firmware/include/liblvgl/core/../others/sysmon/../../others/observer/../../core/lv_group.h:
 firmware/include/liblvgl/core/../stdlib/builtin/lv_tlsf.h:
 firmware/include/liblvgl/core/../stdlib/builtin/../../lv_conf_internal.h:

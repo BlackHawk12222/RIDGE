@@ -216,7 +216,7 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
         # The tracking wheel also sees rotation if it is off center, so take that out.
         a_fwd = Inertial.acceleration(XAXIS) * 9.81 - 9.81 * math.sin(math.radians(Inertial.orientation(PITCH, DEGREES)))
         TrueSpeedFilter.update(a_fwd, _rpm_to_wheel_speed_mps(XOdom.velocity(RPM), OdomWheelSize_MM) + WMeas * XOffM)
-        TrueSpeed = float(TrueSpeedFilter)
+        TrueSpeed = TrueSpeedFilter
 
         # Sideways speed at robot center. The accelerometer also feels the turn
         # (v * w), so take that out. With no horizontal wheel the filter leaks to 0.
@@ -225,7 +225,7 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
             LatSpeedFilter.update(a_lat, _rpm_to_wheel_speed_mps(YOdom.velocity(RPM), OdomWheelSize_MM) * YODOM_SIGN - WMeas * YOffM)
         else:
             LatSpeedFilter.update(a_lat, 0.0)
-        LatSpeed = float(LatSpeedFilter)
+        LatSpeed = LatSpeedFilter.Output
 
         # Calculate the requested and actual RPMs for both sides of the drivetrain.
         RequestedRightRPM = RightPos * (MotorRpmMax / 100)
@@ -249,7 +249,7 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
         ExpRight = TrueSpeed - WMeas * HalfBEff
         Telemetry["w_des"] = WDes
         Telemetry["w_meas"] = WMeas
-        Telemetry["v_true"] = TrueSpeed
+        Telemetry["v_true"] = TrueSpeed.Output
         Telemetry["v_lat"] = LatSpeed
         Telemetry["exp_left"] = ExpLeft
         Telemetry["exp_right"] = ExpRight
