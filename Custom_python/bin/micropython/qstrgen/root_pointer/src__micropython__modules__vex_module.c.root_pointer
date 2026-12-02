@@ -1,0 +1,4 @@
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_callback_roots);
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_competition_callbacks);
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_pending_competition_event);
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_competition_thread);

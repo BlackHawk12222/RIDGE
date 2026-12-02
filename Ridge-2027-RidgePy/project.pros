@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Ridge-2027-RifgePy",
+    "project_name": "Ridge-2027-RidgePy",
     "target": "v5",
     "templates": {
       "kernel": {

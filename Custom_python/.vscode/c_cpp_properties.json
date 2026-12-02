@@ -1,0 +1,36 @@
+{
+  "configurations": [
+    {
+      "name": "PROS Project",
+      "includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/src/micropython",
+        "${workspaceFolder}/src/micropython/py",
+        "${workspaceFolder}/src/micropython/extmod",
+        "${workspaceFolder}/src/micropython/modules",
+        "${workspaceFolder}/src/vex",
+        "${workspaceFolder}/bin/micropython",
+        "c:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Custom_python\\include"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE",
+        "_POSIX_THREADS",
+        "_UNIX98_THREAD_MUTEX_ATTRIBUTES"
+      ],
+      "compilerPath": "c:\\Users\\MicaS\\AppData\\Roaming\\Code\\User\\globalStorage\\sigbots.pros\\install\\pros-toolchain-windows\\usr\\bin\\arm-none-eabi-g++",
+      "cStandard": "gnu11",
+      "cppStandard": "gnu++20",
+      "intelliSenseMode": "gcc-arm",
+      "browse": {
+        "path": [
+          "c:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Custom_python"
+        ],
+        "limitSymbolsToIncludedHeaders": true,
+        "databaseFilename": ""
+      }
+    }
+  ],
+  "version": 4
+}

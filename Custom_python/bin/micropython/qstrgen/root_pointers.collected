@@ -1,0 +1,15 @@
+MP_REGISTER_ROOT_POINTER(mp_map_t mp_weakref_map);
+
+MP_REGISTER_ROOT_POINTER(mp_obj_list_t mp_sys_argv_obj);
+
+MP_REGISTER_ROOT_POINTER(mp_obj_t sys_mutable[MP_SYS_MUTABLE_NUM]);
+
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_callback_roots);
+
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_competition_callbacks);
+
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_competition_thread);
+
+MP_REGISTER_ROOT_POINTER(mp_obj_t vex_pending_competition_event);
+
+MP_REGISTER_ROOT_POINTER(mp_sched_item_t sched_queue[(32)]);

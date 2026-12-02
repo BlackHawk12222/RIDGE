@@ -1137,10 +1137,10 @@ try:
                     self.MiscMotors+=[obj]
                     self.MiscMotorsName+=[name]
 
-            def set_controller(name, obj):
+            def set_controller(name: str, obj):
                 self.controllers+=[obj]
 
-                if ("Interface", "interface") in name:
+                if name in ("Interface", "interface"):
                     Thread(lambda: CInterface.start(obj))
 
             def set_inertial(name, obj):
@@ -1279,22 +1279,18 @@ try:
 
             # Logstart lines run with these capture functions as locals (one dict lookup each,
             # instead of log -> .capture -> .smartport -> .func). Variables still come from the live globals.
-            exec_globals=globals()
             cap=log.capture
-            exec_locals={
-                "_cv": cap.variable,
-                "_spi": cap.smartport.inertial,
-                "_spo": cap.smartport.optical,
-                "_spr": cap.smartport.rotation,
-                "_spd": cap.smartport.distance,
-                "_twb": cap.threewire.bumper,
-                "_twl": cap.threewire.limit,
-                "_twd": cap.threewire.digitalinput,
-                "_twp": cap.threewire.potentiometer,
-                "_twa": cap.threewire.analog,
-                "_sc": cap.system.control,
-            }
-            del cap
+            _cv = cap.variable
+            _spi = cap.smartport.inertial
+            _spo = cap.smartport.optical
+            _spr = cap.smartport.rotation
+            _spd = cap.smartport.distance
+            _twb = cap.threewire.bumper
+            _twl = cap.threewire.limit
+            _twd = cap.threewire.digitalinput
+            _twp = cap.threewire.potentiometer
+            _twa = cap.threewire.analog
+            _sc = cap.system.control
 
             # Logs system start.
             self.add("DS0", "%d MSEC"%(log_time.time()-start))
@@ -1322,7 +1318,7 @@ try:
                             controllercapture(controller)
 
                     if added_bytes_used:
-                        _exec(added_bytes, exec_globals, exec_locals)
+                        _exec(added_bytes)
                     
                     if self.MiscMotors:
                         motorcapture()

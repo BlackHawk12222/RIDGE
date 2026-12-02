@@ -9,6 +9,7 @@
 
 # Library imports
 from vex import *
+import math
 
 brain = Brain()
 
@@ -33,14 +34,14 @@ brain.screen.clear_screen()
 controller_1 = Controller(PRIMARY)
 Interface =  Controller(PARTNER)
 
-ACPv1.CLEARv2.CInterface.start(Interface)
+#ACPv1.CLEARv2.CInterface.start(Interface)
 
 sudoIntakeLift = DigitalOut(brain.three_wire_port.a)
 sudoGrabber = DigitalOut(brain.three_wire_port.b)
 
 #3-wire ports
 intakeLift = DigitalOutCustom(sudoIntakeLift)
-grabber = DigitalOutCustom(sudoIntakeLift)
+grabber = DigitalOutCustom(sudoGrabber)
 
 #other objects, in order of port, lowest first
 Yodom = Rotation(Ports.PORT1, False)#------------------------------ONE
@@ -53,8 +54,8 @@ Horzontal_rotation = Rotation(Ports.PORT2, False)#-----------------TWO
 
 Inertial_ = Inertial(Ports.PORT7)#---------------------------------SEVEN
 
-ElevenIntake = Motor(Ports.PORT6, GearSetting.RATIO_6_1)
-FiveIntake = Motor(Ports.PORT4)
+ElevenIntake = Motor(Ports.PORT6, GearSetting.RATIO_6_1,True)
+FiveIntake = Motor(Ports.PORT4, GearSetting.RATIO_18_1)
 
 Intake = MotorGroup(ElevenIntake, FiveIntake)#---------------------EIGHT
 #---------------------------------------------------------radio on NINE
@@ -64,10 +65,10 @@ Horizontal_AID = Rotation(Ports.PORT11, False)#--------------------FOURTEEN
 
 liftOne = Motor(Ports.PORT15, GearSetting.RATIO_6_1, False)#-------FIFTEEN
 liftTwo = Motor(Ports.PORT16,GearSetting.RATIO_6_1,True)#---------SIXTEEN
-right_motor_a = Motor(Ports.PORT17, GearSetting.RATIO_6_1, False)#-SEVENTEEN
-right_motor_b = Motor(Ports.PORT18, GearSetting.RATIO_6_1, False)#-EIGHTEEN
-left_motor_a = Motor(Ports.PORT13, GearSetting.RATIO_6_1, True)#---NINETEEN
-left_motor_b = Motor(Ports.PORT20, GearSetting.RATIO_6_1, True)#---TWENTY
+right_motor_a = Motor(Ports.PORT13, GearSetting.RATIO_6_1, False)#-SEVENTEEN
+right_motor_b = Motor(Ports.PORT20, GearSetting.RATIO_6_1, False)#-EIGHTEEN
+left_motor_a = Motor(Ports.PORT17, GearSetting.RATIO_6_1, True)#---NINETEEN
+left_motor_b = Motor(Ports.PORT18, GearSetting.RATIO_6_1, True)#---TWENTY
 
 # Creating motor grouping.
 liftGroup = MotorGroup(liftOne,liftTwo)
@@ -203,6 +204,33 @@ RunAuto = False
 """Bool for runnig auto in driver control."""
 
 # BEGIN CODE HERE
+
+
+class PIDController():
+
+    def __init__(self,kp,ki,kd,max_ki=50):
+        self.kp = kp
+        self.ki = ki
+        self.kd = kd
+        self.max_integral = max_ki
+        self.integral = 0
+        self.prev_error = 0
+
+    def calculate(self,error):
+        self.integral += error
+        self.integral = max(-self.max_integral,min(self.integral,self.max_integral))
+        derivative = error - self.prev_error
+        self.prev_error = error
+        return self.kp*error + self.ki*self.integral + self.kd*derivative
+
+    def resetVars(self):
+        self.integral = 0
+        self.prev_error = 0
+
+    def resetMotors(self,*motors):
+        for motor in motors:
+            motor.set_position(0,DEGREES)
+
 
 class robot():
     """MISC CODE(custom printing, velocity setting etc.)"""
@@ -543,6 +571,8 @@ class MotorTicks:
         None;
         """
 
+        global comp, Loading
+
         if comp.is_driver_control():
             if not Loading:
                 if controller_1.buttonL1.pressing():
@@ -562,7 +592,6 @@ class MotorTicks:
         ### Returns:
         None;
         """
-        
         if not Loading:
             if controller_1.buttonR1.pressing():
                 Intake.spin(FORWARD)
@@ -629,7 +658,6 @@ class MotorTicks:
                 wait(20, MSEC)
 
     def resetTick(self):
-        controller_1.screen.print("RESET")
         """resets the claw to zero facing down"""
 
         global Loading
@@ -637,7 +665,6 @@ class MotorTicks:
         if not Loading:
        
             if controller_1.buttonLeft.pressing():
-                controller_1.screen.print("  <_  ")
        
                 if self.leftRelease:
                     controller_1.screen.print("(>)")
@@ -649,9 +676,7 @@ class MotorTicks:
                         wait(10,MSEC)
 
                     Claw.stop()
-                    Claw.set_stopping(COAST)
                     wait(0.2,SECONDS)
-                    Claw.set_stopping(HOLD)
                     Claw.set_position(0,DEGREES)
                     
                     Loading = False
@@ -844,6 +869,8 @@ class AIMDrive():
             wait(10,MSEC)
         drivetrain.stop()
 
+def clamp(val,low,high):
+    return(max(low,min(val,high)))
 # class BarColor():
 #     def Check_for_bar(self) -> None:
 #         """
@@ -1236,7 +1263,9 @@ def prog_setup() -> None:
     setUp = True
     
     #start CC(controller connectivity) display
+    print("PROGRAM RUN")
     CC_display.broadcast()
+    lift_run.broadcast()
     #initialize setup progression variable
     SETUP_progression = 1
 
@@ -1585,6 +1614,72 @@ def bootAnim() -> None:
     brain.screen.render()
 
 
+
+
+
+
+
+
+left_pid = PIDController(kp=0.8, ki=0.002, kd=0.1)
+right_pid = PIDController(kp=0.8, ki=0.002, kd=0.1)
+turn_pid = PIDController(kp=1.5, ki=0.003, kd=0.2)
+
+GEAR_RATIO = 0.75          # wheel turns per motor turn (600 rpm -> 450 rpm)
+WHEEL_DIAMETER_MM = 69.85
+
+
+def pid_drive(target_MM, timeout_ms=3000):
+    """Drive forward target_MM using PID (negative = backward)."""
+    left_pid.resetVars()
+    right_pid.resetVars()
+    left_pid.resetMotors(left_drive_smart, right_drive_smart)
+
+    wheel_circumference = WHEEL_DIAMETER_MM * math.pi
+    target_degrees = (target_MM / wheel_circumference) * 360 / GEAR_RATIO
+
+    timer = Timer()
+    while timer.time(MSEC) < timeout_ms:
+        leftError = target_degrees - left_drive_smart.position(DEGREES)
+        rightError = target_degrees - right_drive_smart.position(DEGREES)
+
+        if abs((leftError + rightError) / 2) < 3:
+            break
+
+        leftPower = max(-100, min(100, left_pid.calculate(leftError)))
+        rightPower = max(-100, min(100, right_pid.calculate(rightError)))
+
+        left_drive_smart.spin(FORWARD, leftPower, PERCENT)
+        right_drive_smart.spin(FORWARD, rightPower, PERCENT)
+        wait(20, MSEC)
+
+    left_drive_smart.stop(BRAKE)
+    right_drive_smart.stop(BRAKE)
+
+
+def pid_turn(target_heading, timeout_ms=2000):
+    """Turn to an absolute heading (0-360) using PID."""
+    turn_pid.resetVars()
+
+    timer = Timer()
+    while timer.time(MSEC) < timeout_ms:
+        error = target_heading - Inertial_.heading()
+        if error > 180:
+            error -= 360
+        elif error < -180:
+            error += 360
+
+        if abs(error) < 2:
+            break
+
+        power = max(-100, min(100, turn_pid.calculate(error)))
+        left_drive_smart.spin(FORWARD, power, PERCENT)
+        right_drive_smart.spin(REVERSE, power, PERCENT)
+        wait(20, MSEC)
+
+    left_drive_smart.stop(BRAKE)
+    right_drive_smart.stop(BRAKE)
+
+
 def liftTick_callback() -> None:
     """
     Main loop for all ticks for Driver Control.
@@ -1596,11 +1691,19 @@ def liftTick_callback() -> None:
     None;
     """
 
+    deltaTimer = 0
+    prevTimer = 0
+
     MT = MotorTicks()
     liftGroup.set_velocity(100,PERCENT)
     liftGroup.set_stopping(HOLD)
     Claw.spin_to_position(-20,DEGREES)
+    timer = Timer()
     while True:
+        deltaTimer = timer.time() - prevTimer
+        prevTimer = timer.time()
+        #print(str(deltaTimer)," MSEC")
+
         MT.lift_tick()
         MT.intake_tick()
         MT.liftTick()
@@ -1610,9 +1713,9 @@ def liftTick_callback() -> None:
         MT.forceGrabberTick()
 
 # Event activation
+
 CC_display(CC_display_callback)
 lift_run(liftTick_callback)
-
 
 # add 15ms delay to make sure events are registered correctly.
 wait(15, MSEC)
@@ -1684,20 +1787,20 @@ def auto() -> None:
     # Stops Color turn Thread.
     # color.stop()
 
-# def driver():
-#     """
-#     Driver Control init.
+def driver():
+    """
+    Driver Control init.
 
-#     ### Args:
-#     None;
+    ### Args:
+    None;
 
-#     ### Returns:
-#     None;
-#     """
+   ### Returns:
+   #     None;
+    """
 
     
-#     K56721.TankDrive(2)
-#     # color_switching()
+    K56721.TankDrive(2)
+    #color_switching()
 
 #PROGRAM RUN
 AIM = AIMDrive()
@@ -1706,21 +1809,20 @@ grabber.set(True)
 PROG = Thread( prog_setup )
 VS = Thread( vs_setup )
 claw  = Thread( K56721.autoload )
-
 if brain.sdcard.is_inserted():
-    comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 50.8, StickType = "Tank", AtonFunc = auto)
+    failed = False
+    CC_display(CC_display_callback)
+    lift_run(liftTick_callback) 
+    try:
+        comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 50.8, StickType = "Tank", AtonFunc = auto)
+    except Exception as e:
+        print(e)
+        controller_1.rumble("_-_")
 
-# if comp.is_driver_control():
-#     if brain.sdcard.is_inserted() and UseACP:
-#         comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 50.8, StickType = "Tank", AtonFunc = auto)
-#     else:
-#         wait(1, SECONDS)
-#         while not setUp:
-#             wait(5, MSEC)
-#             controller_1.screen.print(".")
-#         if RunAuto:
-#             controller_1.screen.print("auto")
-#             auto()
-#             RunAut0 = False
-#         #claw  = Thread(K56721.autoload)
-#         drive = Thread(lambda: K56721.TankDrive(2))
+        comp = Competition(driver,auto)
+else:
+    controller_1.rumble("_-_")
+
+    comp = Competition(driver,auto)
+    CC_display(CC_display_callback)
+    lift_run(liftTick_callback) 
