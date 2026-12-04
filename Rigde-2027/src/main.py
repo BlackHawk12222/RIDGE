@@ -310,7 +310,7 @@ class robot():
         global Loading, liftUp
 
         while True:
-            if controller_1.buttonA.pressing():
+            if controller_1.buttonB.pressing():
 
                 Loading = True
                 liftUp = True
@@ -351,7 +351,7 @@ class robot():
                     wait(100, MSEC)
 
                     liftGroup.spin_to_position(700, DEGREES, 100, PERCENT, False)
-                    Claw.spin_to_position(205, DEGREES)
+                    Claw.spin_to_position(220, DEGREES)
                     wait(500, MSEC)
 
                     liftGroup.stop()
