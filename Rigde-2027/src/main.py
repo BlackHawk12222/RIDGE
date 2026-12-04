@@ -70,7 +70,7 @@ right_motor_b = Motor(Ports.PORT20, GearSetting.RATIO_6_1, False)#-EIGHTEEN
 left_motor_a = Motor(Ports.PORT17, GearSetting.RATIO_6_1, True)#---NINETEEN
 left_motor_b = Motor(Ports.PORT18, GearSetting.RATIO_6_1, True)#---TWENTY
 
-LiftDistance = Distance(Ports.PORT4)#------------------------------------FOUR
+LiftDistance = Distance(Ports.PORT3)#------------------------------------THREE
 
 # Creating motor grouping.
 liftGroup = MotorGroup(liftOne,liftTwo)
@@ -687,17 +687,17 @@ class MotorTicks:
             else:
                 self.leftRelease = True
 
-    def forceGrabberTick(self):
-        global Loading
+    # def forceGrabberTick(self):
+    #     global Loading
 
-        if not Loading and comp.is_driver_control():
-            if controller_1.buttonB.pressing():
-                if self.clawOpen:
-                    self.clawOpen = False
-                    grabber.set(False)
-                else:
-                    self.clawOpen = True
-                    grabber.set(True)
+    #     if not Loading and comp.is_driver_control():
+    #         if controller_1.buttonB.pressing():
+    #             if self.clawOpen:
+    #                 self.clawOpen = False
+    #                 grabber.set(False)
+    #             else:
+    #                 self.clawOpen = True
+    #                 grabber.set(True)
 
     def recordTick(self):
         if Interface.buttonY.pressing():
@@ -1714,7 +1714,7 @@ def liftTick_callback() -> None:
         MT.grabberTick()
         MT.clawTick()
         MT.resetTick()
-        MT.forceGrabberTick()
+        # MT.forceGrabberTick()
 
 # Event activation
 
@@ -1749,9 +1749,44 @@ def lift_distance_loop() -> None:
     None;
     """
 
+    global liftUp, Loading
+
     while True:
-        if (LiftDistance.object_distance(MM) < 50) and intakeLift.status:
+        if LiftDistance.object_distance(MM) < 95 and intakeLift.status:
+            Loading = True
             intakeLift.set(False)
+
+            wait(100, MSEC)
+
+            K56721.liftRaised = True
+            liftUp = False
+
+            print("LOADING")
+
+            grabber.set(False)
+            liftGroup.set_velocity(100, PERCENT)
+            liftGroup.spin_to_position(0, DEGREES)
+            Claw.spin_to_position(-40, DEGREES)  # Set to -40 to take out slack in Claw.
+
+            while math.fabs(liftGroup.position(DEGREES)) > 10 and math.fabs(Claw.position(DEGREES)) > 10:
+                wait(5, MSEC)
+
+            Intake.spin(FORWARD)
+            wait(1, SECONDS)
+
+            grabber.set(True)
+            wait(100, MSEC)
+
+            Intake.stop()
+
+            liftGroup.spin_to_position(700, DEGREES, 100, PERCENT, False)
+            Claw.spin_to_position(220, DEGREES)
+            wait(500, MSEC)
+
+            liftGroup.stop()
+            Intake.stop()
+
+            Loading = False
             
         wait(20, MSEC)
 
