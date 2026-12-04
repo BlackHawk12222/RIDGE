@@ -13,6 +13,8 @@ from vex import *
 import sys
 brain=Brain()
 
+GlobalDict: dict = {}
+
 try:
     from gc import collect, mem_alloc  # type: ignore 
     from ustruct import pack_into
@@ -230,7 +232,7 @@ try:
         
                     if inertialsensor.installed():
 
-                        self.heading=inertialsensor.heading()
+                        self.heading = inertialsensor.heading()
                         self.rotation_values:int=inertialsensor.rotation()
                         self.acceleration_y=inertialsensor.acceleration(AxisType.YAXIS)
                         self.acceleration_z=inertialsensor.acceleration(AxisType.ZAXIS)
@@ -1031,6 +1033,8 @@ try:
             None
             """
 
+            global GlobalDict
+
             start:int=log_time.time()
 
             self.format:str=str(settings.settings.get('format_used ')).strip()
@@ -1125,7 +1129,7 @@ try:
                     log.capture.const_variable(name, obj)
                     return
                 
-                log_add_logstart("_cv('%s', %s)"%(name, name.replace("'", "")))
+                log_add_logstart("cap.variable('%s', %s)"%(name, name.replace("'", "")))
                 self.VariablesAdded.append(name)
 
             def set_motor(name, obj):
@@ -1144,34 +1148,34 @@ try:
                     Thread(lambda: CInterface.start(obj))
 
             def set_inertial(name, obj):
-                log_add_logstart("_spi(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.smartport.inertial('%s')"%(name.replace("'", "")))
 
             def set_optical(name, obj):
-                log_add_logstart("_spo(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.smartport.optical('%s')"%(name.replace("'", "")))
 
             def set_rotation(name, obj):
-                log_add_logstart("_spr(%s, '%s')"%(name.replace("'", ""), name))
+                log_add_logstart("cap.smartport.rotation('%s', '%s')"%(name.replace("'", ""), name))
 
             def set_distance(name, obj):
-                log_add_logstart("_spd(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.smartport.distance('%s')"%(name.replace("'", "")))
 
             def set_bumper(name, obj):
-                log_add_logstart("_twb(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.threewire.bumper('%s')"%(name.replace("'", "")))
 
             def set_limit(name, obj):
-                log_add_logstart("_twl(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.threewire.limit('%s')"%(name.replace("'", "")))
 
             def set_digital_in(name, obj):
-                log_add_logstart("_twd(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.threewire.digitalinput('%s')"%(name.replace("'", "")))
 
             def set_potv2(name, obj):
-                log_add_logstart("_twp(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.threewire.potentiometer('%s')"%(name.replace("'", "")))
 
             def set_analog(name, obj):
-                log_add_logstart("_twa(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.threewire.analog('%s')"%(name.replace("'", "")))
 
             def set_comp(name, obj):
-                log_add_logstart("_sc(%s)"%(name.replace("'", "")))
+                log_add_logstart("cap.system.control('%s')"%(name.replace("'", "")))
 
             ConfigDict = {
                 "<class 'int'>" : set_var if auto_do_variables else None,
@@ -1235,7 +1239,7 @@ try:
                         continue
 
                     if  (item_type == "<class 'int'>" or item_type == "<class 'bool'>" or item_type == "<class 'float'>" or item_type == "<class 'str'>" or item_type == "<class 'list'>" or item_type == "<class 'dict'>" or item_type == "<class 'tuple'>") and auto_do_variables and item not in self.VariablesAdded:
-                        log.add_logstart("_cv('%s.%s', %s.%s)"%(Module, item, Module, item.replace("'", "")))
+                        log.add_logstart("cap.variable('%s.%s', %s.%s)"%(Module, item, Module, item.replace("'", "")))
                         self.VariablesAdded.append(item)
                     
             del auto_do_variables, auto_do_three_wire, auto_do_control, auto_do_motors, auto_do_smart_port, ConfigDict, scope, ModulesChecked, log_add_logstart
@@ -1279,37 +1283,25 @@ try:
 
             # Logstart lines run with these capture functions as locals (one dict lookup each,
             # instead of log -> .capture -> .smartport -> .func). Variables still come from the live globals.
-            cap=log.capture
-            _cv = cap.variable
-            _spi = cap.smartport.inertial
-            _spo = cap.smartport.optical
-            _spr = cap.smartport.rotation
-            _spd = cap.smartport.distance
-            _twb = cap.threewire.bumper
-            _twl = cap.threewire.limit
-            _twd = cap.threewire.digitalinput
-            _twp = cap.threewire.potentiometer
-            _twa = cap.threewire.analog
-            _sc = cap.system.control
 
             # Logs system start.
-            self.add("DS0", "%d MSEC"%(log_time.time()-start))
+            self.add("DS0", "%d MSEC"%(log_time.time() - start))
             
             gc_collect()
 
             while True:
                 for _ in range(2000):
-                    start:int=timer()
+                    start:int = timer()
 
                     if not self.robot_active:
                         if not auto_do_controller:
-                            self.robot_active=True
+                            self.robot_active = True
                         
-                        if len(controllers)>0:
-                            if  (controllers[0].axis2.position() !=0 or controllers[0].axis3.position() !=0):
-                                self.robot_active=True
+                        if len(controllers) > 0:
+                            if  (controllers[0].axis2.position() !=0 or controllers[0].axis3.position() != 0):
+                                self.robot_active = True
                         else:
-                            self.robot_active=True
+                            self.robot_active = True
                     else:
                         log_check()
 
@@ -1541,6 +1533,7 @@ try:
     
     settings=Settings()
     log=Log()
+    cap=log.capture
 
     class IFCLA:
         def __init__(self):
@@ -1623,6 +1616,10 @@ try:
         return Monitor_wrapper
     
     def CLAStart() -> Thread:
+        global GlobalDict
+        
+        GlobalDict=globals()
+
         cla=Thread(log.auto_start)
         return cla
 
