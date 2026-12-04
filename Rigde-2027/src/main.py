@@ -70,6 +70,8 @@ right_motor_b = Motor(Ports.PORT20, GearSetting.RATIO_6_1, False)#-EIGHTEEN
 left_motor_a = Motor(Ports.PORT17, GearSetting.RATIO_6_1, True)#---NINETEEN
 left_motor_b = Motor(Ports.PORT18, GearSetting.RATIO_6_1, True)#---TWENTY
 
+LiftDistance = Distance(Ports.PORT4)#------------------------------------FOUR
+
 # Creating motor grouping.
 liftGroup = MotorGroup(liftOne,liftTwo)
 left_drive_smart = MotorGroup(left_motor_a, left_motor_b)
@@ -1736,6 +1738,23 @@ brain.screen.next_row()
 brain.screen.print("Debug for APF finished.")
 brain.screen.next_row()
 
+def lift_distance_loop() -> None:
+    """
+    Main loop for the lift optical sensor.
+
+    ### Args:
+    None;
+
+    ### Returns:
+    None;
+    """
+
+    while True:
+        if (LiftDistance.object_distance(MM) < 50) and intakeLift.status:
+            intakeLift.set(False)
+            
+        wait(20, MSEC)
+
 #Activate auto program; currently, this actually runs in ACPv1
 def auto() -> None:
     """
@@ -1811,6 +1830,7 @@ grabber.set(True)
 PROG = Thread( prog_setup )
 VS = Thread( vs_setup )
 claw  = Thread( K56721.autoload )
+Thread( lift_distance_loop )
 if brain.sdcard.is_inserted():
     failed = False
     try:
