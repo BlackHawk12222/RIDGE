@@ -109,11 +109,35 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
 
     brain.sdcard.savefile("ACPv1/Config/ACPv1config.txt", bytearray(b"LeftMotors: %s\n RightMotors: %s\n GearRatio: %1.5f \n Wheelsize_MM: %1.5f \n MotorMax_RPM: %d \n controller: %s \n Xodom: %s \nOdomWheelSize_MM: %1.5f \n StickType: %s \n inertial: %s \n YOdom: %s"%(LeftMotors, RightMotors, GearRatio, Wheelsize_MM, MotorMax_RPM, controller, XOdom, OdomWheelSize_MM, StickType, inertial, YOdom)))
 
+    def ACP_driver_handle():
+        try:
+            ACP_driver()
+        except Exception as e:
+            import uio
+            brain.sdcard.savefile("ErrorACPDriver.txt")
+            exeption_string=uio.StringIO(500)
+            sys.print_exception(e, exeption_string)  # type: ignore
+            print(exeption_string.getvalue())
+            brain.sdcard.appendfile("ErrorACPDriver.txt", bytearray("<System ERROR> Python Runtime Error. \n %s "%(exeption_string.getvalue()), "utf-8"))
+            
+            del exeption_string, uio
+            raise e
+
     # Start the driver control and the autonomous function.
     comp=Competition(ACP_driver, AtonFunc)
 
     # Start the CLA thread for the CLEARv2 package.
-    cla=CLEARv2.CLA.CLAStart()
+    try:
+        cla=CLEARv2.CLA.CLAStart()
+    except Exception as e:
+        import uio
+        brain.sdcard.savefile("ErrorCLA.txt")
+        exeption_string=uio.StringIO(500)
+        sys.print_exception(e, exeption_string)  # type: ignore
+        print(exeption_string.getvalue())
+        brain.sdcard.appendfile("ErrorCLA.txt", bytearray("<System ERROR> Python Runtime Error. \n %s "%(exeption_string.getvalue()), "utf-8"))
+        
+        del exeption_string, uio
 
     return comp
 
