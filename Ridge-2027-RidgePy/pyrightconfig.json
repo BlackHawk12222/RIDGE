@@ -1,0 +1,11 @@
+{
+    "exclude": ["**/micropython/**", "**/bin/**", "**/build/**", "**/firmware/**", "**/node_modules", "**/.*"],
+    "typeCheckingMode": "basic",
+    "reportMissingModuleSource": "none",
+    "executionEnvironments": [
+      {
+        "root": "Ridge-2027-RidgePy",
+        "extraPaths": ["Ridge-2027-RidgePy/src", "Ridge-2027-RidgePy/tools"]
+      }
+    ]
+  }

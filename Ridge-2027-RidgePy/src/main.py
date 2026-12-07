@@ -1806,9 +1806,7 @@ def driver():
 AIM = AIMDrive()
 K56721 = robot()
 grabber.set(True)
-PROG = Thread( prog_setup )
-VS = Thread( vs_setup )
-claw  = Thread( K56721.autoload )
+
 if brain.sdcard.is_inserted():
     failed = False
     CC_display(CC_display_callback)
@@ -1826,3 +1824,7 @@ else:
     comp = Competition(driver,auto)
     CC_display(CC_display_callback)
     lift_run(liftTick_callback) 
+
+PROG = Thread( prog_setup )
+VS = Thread( vs_setup )
+claw  = Thread( K56721.autoload )

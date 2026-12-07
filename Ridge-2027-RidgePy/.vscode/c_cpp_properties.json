@@ -4,7 +4,7 @@
       "name": "PROS Project",
       "includePath": [
         "${workspaceFolder}/**",
-        "/home/manmadeplayer81/Documents/RIDGE/Ridge-2027-RidgePy/include",
+        "/home/manmadeplayer81/Documents/RIDGE/Ridge-2027-RidgePy/firmware/include",
         "c:\\Users\\MicaS\\OneDrive\\Documents\\GitHub\\RIDGE\\Ridge-2027-RidgePy\\include"
       ],
       "defines": [
