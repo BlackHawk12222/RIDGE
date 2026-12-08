@@ -61,6 +61,8 @@ Intake = MotorGroup(ElevenIntake, FiveIntake)#---------------------EIGHT
 #---------------------------------------------------------radio on NINE
 Claw = Motor(Ports.PORT10)#----------------------------------------TEN
 
+LiftDistance = Distance(Ports.PORT3)#------------------------------------THREE
+
 Horizontal_AID = Rotation(Ports.PORT11, False)#--------------------FOURTEEN
 
 liftOne = Motor(Ports.PORT15, GearSetting.RATIO_6_1, False)#-------FIFTEEN
@@ -69,8 +71,6 @@ right_motor_a = Motor(Ports.PORT13, GearSetting.RATIO_6_1, False)#-SEVENTEEN
 right_motor_b = Motor(Ports.PORT20, GearSetting.RATIO_6_1, False)#-EIGHTEEN
 left_motor_a = Motor(Ports.PORT17, GearSetting.RATIO_6_1, True)#---NINETEEN
 left_motor_b = Motor(Ports.PORT18, GearSetting.RATIO_6_1, True)#---TWENTY
-
-LiftDistance = Distance(Ports.PORT3)#------------------------------------THREE
 
 # Creating motor grouping.
 liftGroup = MotorGroup(liftOne,liftTwo)
@@ -208,6 +208,15 @@ RunAuto = False
 # BEGIN CODE HERE
 
 
+leftPower = 0
+rightPower = 0
+leftError = 0
+rightError = 0
+
+
+
+
+
 class PIDController():
 
     def __init__(self,kp,ki,kd,max_ki=50):
@@ -229,9 +238,99 @@ class PIDController():
         self.integral = 0
         self.prev_error = 0
 
-    def resetMotors(self,*motors):
+def resetMotors(*motors):
         for motor in motors:
             motor.set_position(0,DEGREES)
+
+
+
+
+left_pid = PIDController(kp=0.2, ki=0, kd=0.6)
+right_pid = PIDController(kp=0.2, ki=0, kd=0.6)
+
+
+turn_pid = PIDController(kp=2, ki=0, kd=7)
+
+GEAR_RATIO = 0.75          # wheel turns per motor turn (600 rpm -> 450 rpm)
+WHEEL_DIAMETER_MM = 69.85
+
+
+def pid_drive(target_MM, timeout_ms=3000):
+    """Drive forward target_MM using PID (negative = backward)."""
+    global leftPower, rightPower, leftError, rightError
+    left_pid.resetVars()
+    right_pid.resetVars()
+    resetMotors(left_drive_smart, right_drive_smart)
+
+    wheel_circumference = WHEEL_DIAMETER_MM * math.pi
+    target_degrees = (target_MM / wheel_circumference) * 360 / GEAR_RATIO
+
+    timer = Timer()
+    while timer.time(MSEC) < timeout_ms:
+        leftError = target_degrees - left_drive_smart.position(DEGREES)
+        rightError = target_degrees - right_drive_smart.position(DEGREES)
+
+        if abs((leftError + rightError) / 2) < 3:
+            break
+
+        leftPower = max(-100, min(100, left_pid.calculate(leftError)))
+        rightPower = max(-100, min(100, right_pid.calculate(rightError)))
+
+        left_drive_smart.spin(FORWARD, leftPower/8.33, VOLT)
+        right_drive_smart.spin(FORWARD, rightPower/8.33, VOLT)
+        wait(20, MSEC)
+
+    left_drive_smart.stop(BRAKE)
+    right_drive_smart.stop(BRAKE)
+
+
+def pid_turn(target_heading, timeout_ms=2000):
+    """Turn to an absolute heading (0-360) using PID."""
+    turn_pid.resetVars()
+
+    timer = Timer()
+    while timer.time(MSEC) < timeout_ms:
+        error = target_heading - Inertial_.heading()
+        if error > 180:
+            error -= 360
+        elif error < -180:
+            error += 360
+
+        if abs(error) < 1.5:
+            break
+
+        power = max(-100, min(100, turn_pid.calculate(error)))
+        left_drive_smart.spin(FORWARD, power/8.33, VOLT)
+        right_drive_smart.spin(REVERSE, power/8.33, VOLT)
+        wait(20, MSEC)
+
+    left_drive_smart.stop(BRAKE)
+    right_drive_smart.stop(BRAKE)
+
+def create_file(filename):
+    if brain.sdcard.exists(filename):
+        brain.sdcard.savefile(filename,bytearray("","utf-8"))
+    else:
+        brain.sdcard.savefile(filename,bytearray("","utf-8"))
+
+def record_loop():
+    text = ""
+    loop_count = 0
+    timer = Timer()
+    if brain.sdcard.is_inserted():
+        create_file("record.txt")
+        brain.sdcard.savefile("record.txt",bytearray("FORMAT: time_ms, left_error, left_power, left_velocity, right_error, right_power, right_velocity","utf-8"))
+        while True:
+            if drivetrain.velocity(PERCENT) > 0:
+                loop_count += 1
+                text += str(timer.time(MSEC)) + ", " + str(leftError) + ", " + str(leftPower) + ", " + str(left_drive_smart.velocity(PERCENT)) + ", " + str(rightError) + ", " + str(rightPower) + ", " + str(right_drive_smart.velocity(PERCENT)) + "\n"
+
+                if loop_count % 20 == 0:
+                    brain.sdcard.appendfile("record.txt", bytearray(text, "utf-8"))
+                    brain.screen.print("Loop recorded")
+                    brain.screen.next_row()
+                    text = ""
+            wait(20, MSEC)
 
 
 class robot():
@@ -1618,72 +1717,6 @@ def bootAnim() -> None:
     brain.screen.render()
 
 
-
-
-
-
-
-
-left_pid = PIDController(kp=0.8, ki=0.002, kd=0.1)
-right_pid = PIDController(kp=0.8, ki=0.002, kd=0.1)
-turn_pid = PIDController(kp=1.5, ki=0.003, kd=0.2)
-
-GEAR_RATIO = 0.75          # wheel turns per motor turn (600 rpm -> 450 rpm)
-WHEEL_DIAMETER_MM = 69.85
-
-
-def pid_drive(target_MM, timeout_ms=3000):
-    """Drive forward target_MM using PID (negative = backward)."""
-    left_pid.resetVars()
-    right_pid.resetVars()
-    left_pid.resetMotors(left_drive_smart, right_drive_smart)
-
-    wheel_circumference = WHEEL_DIAMETER_MM * math.pi
-    target_degrees = (target_MM / wheel_circumference) * 360 / GEAR_RATIO
-
-    timer = Timer()
-    while timer.time(MSEC) < timeout_ms:
-        leftError = target_degrees - left_drive_smart.position(DEGREES)
-        rightError = target_degrees - right_drive_smart.position(DEGREES)
-
-        if abs((leftError + rightError) / 2) < 3:
-            break
-
-        leftPower = max(-100, min(100, left_pid.calculate(leftError)))
-        rightPower = max(-100, min(100, right_pid.calculate(rightError)))
-
-        left_drive_smart.spin(FORWARD, leftPower, PERCENT)
-        right_drive_smart.spin(FORWARD, rightPower, PERCENT)
-        wait(20, MSEC)
-
-    left_drive_smart.stop(BRAKE)
-    right_drive_smart.stop(BRAKE)
-
-
-def pid_turn(target_heading, timeout_ms=2000):
-    """Turn to an absolute heading (0-360) using PID."""
-    turn_pid.resetVars()
-
-    timer = Timer()
-    while timer.time(MSEC) < timeout_ms:
-        error = target_heading - Inertial_.heading()
-        if error > 180:
-            error -= 360
-        elif error < -180:
-            error += 360
-
-        if abs(error) < 2:
-            break
-
-        power = max(-100, min(100, turn_pid.calculate(error)))
-        left_drive_smart.spin(FORWARD, power, PERCENT)
-        right_drive_smart.spin(REVERSE, power, PERCENT)
-        wait(20, MSEC)
-
-    left_drive_smart.stop(BRAKE)
-    right_drive_smart.stop(BRAKE)
-
-
 def liftTick_callback() -> None:
     """
     Main loop for all ticks for Driver Control.
@@ -1714,7 +1747,7 @@ def liftTick_callback() -> None:
         MT.grabberTick()
         MT.clawTick()
         MT.resetTick()
-        # MT.forceGrabberTick()
+        #MT.forceGrabberTick()
 
 # Event activation
 
@@ -1789,6 +1822,7 @@ def lift_distance_loop() -> None:
             Loading = False
             
         wait(20, MSEC)
+
 
 #Activate auto program; currently, this actually runs in ACPv1
 def auto() -> None:
@@ -1865,7 +1899,6 @@ grabber.set(True)
 PROG = Thread( prog_setup )
 VS = Thread( vs_setup )
 claw  = Thread( K56721.autoload )
-Thread( lift_distance_loop )
 if brain.sdcard.is_inserted():
     failed = False
     try:
