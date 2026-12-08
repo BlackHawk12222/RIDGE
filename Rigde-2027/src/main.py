@@ -306,7 +306,6 @@ def pid_turn(target_heading, timeout_ms=2000):
 
     left_drive_smart.stop(BRAKE)
     right_drive_smart.stop(BRAKE)
-
 def create_file(filename):
     if brain.sdcard.exists(filename):
         brain.sdcard.savefile(filename,bytearray("","utf-8"))
@@ -1840,42 +1839,13 @@ def auto() -> None:
     AIM = AIMDrive()
 
     global MyColor, Auto_Side
-
+    #Auto_Side
     Inertial_.reset_heading()
-    # Bar_Switcher.set_velocity(50,PERCENT)
-    # Temperary Auto setup to make Aton
-
-    # Inital Right turn for color bar.
-    right_drive_smart.spin(FORWARD, 5, PERCENT)
-    # Bar_Switcher.spin(FORWARD)
-    # wait(0.83, SECONDS)
-    # while Bar_Switcher.power(PowerUnits.WATT) > 5:
-    #     wait(10,MSEC)
-    # Bar_Switcher.stop()
-    drivetrain.drive_for(REVERSE,20,MM,80)
-    drivetrain.drive_for(FORWARD,30,MM,100)
-    drivetrain.drive_for(REVERSE,360,MM,70)
-    if Auto_Side == "left":
-        drivetrain.turn_for(RIGHT,60,DEGREES,60)
-    elif Auto_Side == "right":
-        drivetrain.turn_for(LEFT,60,DEGREES,60)
-    else:
-        drivetrain.turn_for(RIGHT,60,DEGREES,60)
-    K56721.clawUp()
-    drivetrain.drive_for(REVERSE,700,MM,70,RPM,False)
-    wait(2,SECONDS)
-    drivetrain.stop()
-    liftGroup.spin_to_position(-600,DEGREES)
-    drivetrain.drive_for(FORWARD,10,MM,60,PERCENT)
-    K56721.clawScore()
-    wait(0.1,SECONDS)
-    drivetrain.drive_for(FORWARD,300,MM,60,PERCENT)
-    K56721.clawDown()
-    if Auto_Side == "skills":
-        drivetrain.turn_for(RIGHT,50,DEGREES,50,PERCENT)
-        drivetrain.drive_for(FORWARD,600,MM,50,PERCENT)
-    # Stops Color turn Thread.
-    # color.stop()
+    intakeLift.set(False)
+    wait(0.5,SECONDS)
+    pid_drive(-200)
+    pid_drive(-150)
+    pid_turn(270)
 
 def driver():
     """
@@ -1896,6 +1866,7 @@ def driver():
 AIM = AIMDrive()
 K56721 = robot()
 grabber.set(True)
+intakeLift.set(True)
 PROG = Thread( prog_setup )
 VS = Thread( vs_setup )
 claw  = Thread( K56721.autoload )
