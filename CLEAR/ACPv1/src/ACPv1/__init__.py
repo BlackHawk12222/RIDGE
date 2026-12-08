@@ -102,7 +102,7 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
         elif item_type == "<class 'rotation'>":
             if any(opt in item for opt in ("Xodom", "XOdom", "xodom", "vertiacal" ,"Vertical")):
                 XOdom=item
-            elif any(opt in item for opt in ("Yodom", "YOdom", "Yodom", "horzontal" ,"Horzontal")):
+            if any(opt in item for opt in ("Yodom", "YOdom", "yodom", "horzontal" ,"Horzontal")):
                 YOdom=item
         elif item_type == "<class 'inertial'>":
             inertial=item
