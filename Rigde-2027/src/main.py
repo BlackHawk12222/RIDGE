@@ -1785,15 +1785,12 @@ def lift_distance_loop() -> None:
 
     while True:
         if LiftDistance.object_distance(MM) < 95 and intakeLift.status:
+            K56721.liftRaised = True
             Loading = True
+            liftUp = False
             intakeLift.set(False)
 
-            wait(100, MSEC)
-
-            K56721.liftRaised = True
-            liftUp = False
-
-            print("LOADING")
+            controller_1.screen.print("running")
 
             grabber.set(False)
             liftGroup.set_velocity(100, PERCENT)
@@ -1804,12 +1801,10 @@ def lift_distance_loop() -> None:
                 wait(5, MSEC)
 
             Intake.spin(FORWARD)
-            wait(1, SECONDS)
+            wait(2, SECONDS)
 
             grabber.set(True)
             wait(100, MSEC)
-
-            Intake.stop()
 
             liftGroup.spin_to_position(700, DEGREES, 100, PERCENT, False)
             Claw.spin_to_position(220, DEGREES)
@@ -1819,8 +1814,6 @@ def lift_distance_loop() -> None:
             Intake.stop()
 
             Loading = False
-            
-        wait(20, MSEC)
 
 
 #Activate auto program; currently, this actually runs in ACPv1
@@ -1845,8 +1838,9 @@ def auto() -> None:
     wait(0.5,SECONDS)
     pid_drive(-200)
     pid_drive(-150)
-    pid_turn(270)
-
+    pid_turn(90)
+    K56721.clawUp()
+    pid_drive(-250)
 def driver():
     """
     Driver Control init.
@@ -1870,6 +1864,7 @@ intakeLift.set(True)
 PROG = Thread( prog_setup )
 VS = Thread( vs_setup )
 claw  = Thread( K56721.autoload )
+lift_distance = Thread( lift_distance_loop )
 if brain.sdcard.is_inserted():
     failed = False
     try:
