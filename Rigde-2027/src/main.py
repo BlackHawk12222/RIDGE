@@ -1862,14 +1862,14 @@ def driver():
 AIM = AIMDrive()
 K56721 = robot()
 grabber.set(True)
-PROG = Thread( prog_setup )
-VS = Thread( vs_setup )
-claw  = Thread( K56721.autoload )
-Thread( lift_distance_loop )
+# comp is made first: the threads below read comp, and starting them earlier
+# gave "name 'comp' isn't defined" in the lift thread.
 if brain.sdcard.is_inserted():
     failed = False
     try:
-        comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 50.8, StickType = "Tank", AtonFunc = auto)
+        # Yodom (port 1) is this robot's FORWARD tracking wheel and Horzontal_rotation (port 2)
+        # the sideways one, so they are passed in. 76.2 mm wheel = the 0.6646 mm/deg ODOM_loop uses.
+        comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 76.2, StickType = "Tank", AtonFunc = auto, XOdom = Yodom, YOdom = Horzontal_rotation)
     except Exception as e:
         print(e)
         controller_1.rumble("_-_")
@@ -1879,3 +1879,8 @@ else:
     controller_1.rumble("_-_")
 
     comp = Competition(driver,auto)
+
+PROG = Thread( prog_setup )
+VS = Thread( vs_setup )
+claw  = Thread( K56721.autoload )
+Thread( lift_distance_loop )

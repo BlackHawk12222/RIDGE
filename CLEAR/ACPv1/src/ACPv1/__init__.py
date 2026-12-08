@@ -88,7 +88,10 @@ def _match(name, options):
     return False
 
 # Primary start method for the ACPv1 package. Call this in main.py to start the package.
-def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Tank", AtonFunc=_none) -> Competition:
+def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Tank", AtonFunc=_none, XOdom=None, YOdom=None) -> Competition:
+    """XOdom / YOdom: optional Rotation sensors for the forward (XOdom) and sideways (YOdom)
+    tracking wheels. Pass them when the names in main.py don't say which is which
+    (e.g. a forward wheel called Yodom). Left as None, they are found by name."""
     global comp, cla
 
     ObjList=dir()  # Get a list of all objects in the current scope (main.py's names on the brain).
@@ -101,8 +104,8 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
     _acp_names = {"LeftMotors": [], "RightMotors": [], "controller": "", "XOdom": "", "YOdom": "", "inertial": ""}
     _acp_controller = None
     _acp_inertial = None
-    _acp_xodom = None
-    _acp_yodom = None
+    _acp_xodom = XOdom
+    _acp_yodom = YOdom
 
     # Auto finds the motors, controller, Inertial, and odometry sensors by their class,
     # not by the class's printed name (which differs between VEXos versions).
@@ -126,12 +129,23 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
                 _acp_left.append(_acp_obj)
                 _acp_names["LeftMotors"].append(_acp_item)
         elif isinstance(_acp_obj, Rotation):
-            if _match(_acp_item, ("xodom", "vertical", "vertiacal")):
-                _acp_xodom=_acp_obj
+            # Wheels passed to start() are used as given; only their names are looked up here.
+            if _acp_obj is XOdom:
                 _acp_names["XOdom"]=_acp_item
-            elif _match(_acp_item, ("yodom", "horizontal", "horzontal")):
-                _acp_yodom=_acp_obj
+                continue
+            if _acp_obj is YOdom:
                 _acp_names["YOdom"]=_acp_item
+                continue
+            # An exact Xodom / Yodom name wins over a partial match like "Horizontal_AID".
+            _acp_low = _acp_item.lower()
+            if XOdom is None and _match(_acp_item, ("xodom", "vertical", "vertiacal")):
+                if _acp_xodom is None or _acp_low == "xodom":
+                    _acp_xodom=_acp_obj
+                    _acp_names["XOdom"]=_acp_item
+            elif YOdom is None and _match(_acp_item, ("yodom", "horizontal", "horzontal")):
+                if _acp_yodom is None or _acp_low == "yodom":
+                    _acp_yodom=_acp_obj
+                    _acp_names["YOdom"]=_acp_item
         elif isinstance(_acp_obj, Inertial):
             _acp_inertial=_acp_obj
             _acp_names["inertial"]=_acp_item

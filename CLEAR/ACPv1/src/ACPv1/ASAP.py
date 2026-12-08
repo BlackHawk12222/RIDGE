@@ -65,7 +65,7 @@ def _traction_limit(target_rpm, true_rpm, mps_per_rpm):
     return _clamp(target_rpm, lo, hi)
 
 
-def _targets(req_left, req_right, v_true, w_meas, v_lat, rpm_max, mps_per_rpm, track_m, chi):
+def _targets(req_left, req_right, v_true, w_meas, v_lat, rpm_max, mps_per_rpm, track_m, chi, limit=True):
     """Stick request (motor RPM) -> target motor RPM per side.
 
     1. Split the sticks into forward speed and turn rate. The turn rate the
@@ -75,6 +75,8 @@ def _targets(req_left, req_right, v_true, w_meas, v_lat, rpm_max, mps_per_rpm, t
        Feedback: the gyro trims whatever the model missed (holds straight when w_des = 0).
     4. If the robot is sliding sideways, back off the turn until it grips.
     5. Traction limit each side against the ground speed that side should have.
+       Skipped (limit=False) when there is no tracking wheel: the "ground speed" would
+       then be the wheels' own speed, so the limit would only slow every launch.
     Returns (target_left, target_right, w_des)."""
     fwd = (req_left + req_right) / 2.0
     half_diff = (req_left - req_right) / 2.0
@@ -95,6 +97,9 @@ def _targets(req_left, req_right, v_true, w_meas, v_lat, rpm_max, mps_per_rpm, t
     turn = _clamp(w_cmd * half_b_eff / mps_per_rpm, -rpm_max, rpm_max)
     room = rpm_max - abs(turn)
     fwd = _clamp(fwd, -room, room)              # keep the turn, give up forward speed first
+
+    if not limit:
+        return _clamp(fwd + turn, -rpm_max, rpm_max), _clamp(fwd - turn, -rpm_max, rpm_max), w_des
 
     true_left = (v_true + w_meas * half_b_eff) / mps_per_rpm
     true_right = (v_true - w_meas * half_b_eff) / mps_per_rpm
@@ -155,8 +160,8 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
 
     # Constansts and Delerations for ASAP.
 
-    TempHigh: bool = False
-    TempVeryHigh: bool = False
+    TempLevel = 0      # 0 normal, 1 warm (>=50%), 2 hot (>=70%)
+    TempLevelSet = 0
 
     StickUsed = 0
 
@@ -178,6 +183,7 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
     XOdomOk = False
     YOdomOk = False
     SensorCheck = 0
+    SensorFirst = True
 
     while True:
 
@@ -186,7 +192,8 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
             NewImu = Inertial is not None and Inertial.installed() and not Inertial.is_calibrating()
             NewX = XOdom is not None and XOdom.installed()
             NewY = YOdom is not None and YOdom.installed()
-            if NewImu != ImuOk or NewX != XOdomOk or NewY != YOdomOk:
+            if NewImu != ImuOk or NewX != XOdomOk or NewY != YOdomOk or SensorFirst:
+                SensorFirst = False
                 print("ASAP sensors: inertial %s, Xodom %s, Yodom %s" % (NewImu, NewX, NewY))
             ImuOk, XOdomOk, YOdomOk = NewImu, NewX, NewY
         SensorCheck -= 1
@@ -248,7 +255,12 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
             VMeas = _rpm_to_wheel_speed_mps(XOdom.velocity(RPM), OdomWheelSize_MM) + WMeas * XOffM
         else:
             VMeas = (ActualLeftRPM + ActualRightRPM) / 2.0 * MpsPerRpm
-        TrueSpeedFilter.update(a_fwd, VMeas)
+        if ImuOk:
+            TrueSpeedFilter.update(a_fwd, VMeas)
+        else:
+            # No accelerometer to blend with: filtering would only make the speed lag
+            # (~0.5 s), and the traction limit would then hold back every launch.
+            TrueSpeedFilter.Output = VMeas
         TrueSpeed = TrueSpeedFilter
 
         # Sideways speed at robot center. The accelerometer also feels the turn
@@ -257,7 +269,9 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
             a_lat = Inertial.acceleration(YAXIS) * 9.81 * YACCEL_SIGN - TrueSpeed * WMeas
         else:
             a_lat = 0.0
-        if YOdomOk:
+        if YOdomOk and not ImuOk:
+            LatSpeedFilter.Output = _rpm_to_wheel_speed_mps(YOdom.velocity(RPM), OdomWheelSize_MM) * YODOM_SIGN - WMeas * YOffM
+        elif YOdomOk:
             LatSpeedFilter.update(a_lat, _rpm_to_wheel_speed_mps(YOdom.velocity(RPM), OdomWheelSize_MM) * YODOM_SIGN - WMeas * YOffM)
         else:
             LatSpeedFilter.update(a_lat, 0.0)
@@ -275,7 +289,7 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
         else:
             TargetLeftRPM, TargetRightRPM, WDes = _targets(
                 RequestedLeftRPM, RequestedRightRPM, TrueSpeed, WMeas, LatSpeed,
-                MotorRpmMax, MpsPerRpm, TrackM, Chi)
+                MotorRpmMax, MpsPerRpm, TrackM, Chi, XOdomOk)
 
         # Expected ground speed of each side and how far the wheels are off it (slip).
         ExpLeft = TrueSpeed + WMeas * HalfBEff
@@ -292,28 +306,22 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
         LeftOutput=LeftController.compute(TargetLeftRPM, ActualLeftRPM, DT, 12, -12)
         RightOutput=RightController.compute(TargetRightRPM, ActualRightRPM, DT, 12, -12)
 
-        # Check if the motors are overheating and adjust the max torque accordingly.
-        if not TempVeryHigh and (RightMotor1Temperature_PERCENT >= 70 or RightMotor0Temperature_PERCENT >= 70 or LeftMotor1Temperature_PERCENT >= 70 or LeftMotor0Temperature_PERCENT >= 70):
+        # Motor heat: lower the current limit only when the level changes (setting it every
+        # loop, or flipping between two limits, makes the drive stutter). Back to full when cool.
+        HotPct = max(RightMotor0Temperature_PERCENT, RightMotor1Temperature_PERCENT, LeftMotor0Temperature_PERCENT, LeftMotor1Temperature_PERCENT)
+        if HotPct >= 70:
+            TempLevel = 2
+        elif HotPct >= 50:
+            TempLevel = 1 if TempLevel < 2 or HotPct < 65 else 2   # 5% band so it doesn't chatter at 70
+        elif HotPct < 45:
+            TempLevel = 0
+        if TempLevel != TempLevelSet:
+            TorqueAmp = (2.5, 1.25, 0.75)[TempLevel]
             for motor in LeftMotorList:
-                motor.set_max_torque(0.75, CurrentUnits.AMP)
-
+                motor.set_max_torque(TorqueAmp, CurrentUnits.AMP)
             for motor in RightMotorList:
-                motor.set_max_torque(0.75, CurrentUnits.AMP)
-
-            TempVeryHigh=True
-            TempHigh=False
-        elif not TempHigh and (RightMotor1Temperature_PERCENT >= 50 or RightMotor0Temperature_PERCENT >= 50 or LeftMotor1Temperature_PERCENT >= 50 or LeftMotor0Temperature_PERCENT >= 50):
-            for motor in LeftMotorList:
-                motor.set_max_torque(1.25, CurrentUnits.AMP)
-
-            for motor in RightMotorList:
-                motor.set_max_torque(1.25, CurrentUnits.AMP)
-
-            TempHigh=True
-            TempVeryHigh=False
-        else:
-            TempHigh=False
-            TempVeryHigh=False
+                motor.set_max_torque(TorqueAmp, CurrentUnits.AMP)
+            TempLevelSet = TempLevel
 
         for i in range(len(LeftMotorList)):
             LeftMotorList[i].spin(FORWARD, LeftOutput, VOLT)
