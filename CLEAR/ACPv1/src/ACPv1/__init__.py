@@ -36,29 +36,45 @@ def ACP_driver():
     print("Driver function called")
 
     if not _ACP:
-        raise RuntimeError("ACPv1: start() has not run, no devices found.")
+        print("ACPv1: start() has not run, driver control not started.")
+        return
 
     LeftMotors = _ACP["LeftMotors"]
     RightMotors = _ACP["RightMotors"]
     controller = _ACP["controller"]
-    XOdom = _ACP["XOdom"]
+    XOdom = _ACP["XOdom"]          # None: drive wheels stand in for the tracking wheel.
     YOdom = _ACP["YOdom"]          # None when no horizontal tracking wheel is found.
-    inertial = _ACP["inertial"]
+    inertial = _ACP["inertial"]    # None: wheel speeds stand in for the gyro.
 
-    if not LeftMotors or not RightMotors:
-        raise RuntimeError("ACPv1: no Left/Right motors found. Motor names need 'Left'/'left' or 'Right'/'right'.")
+    # Can't drive without these, so say why and stop quietly.
+    if len(LeftMotors) < 2 or len(RightMotors) < 2:
+        print("ACPv1: need 2 Left and 2 Right motors (names with 'left'/'right'), found %s / %s. Driver control not started." % (_ACP["names"]["LeftMotors"], _ACP["names"]["RightMotors"]))
+        return
     if controller is None:
-        raise RuntimeError("ACPv1: no controller found.")
-    if XOdom is None:
-        raise RuntimeError("ACPv1: no Xodom rotation sensor found. Name it Xodom, XOdom or xodom.")
-    if inertial is None:
-        raise RuntimeError("ACPv1: no Inertial sensor found in main.py.")
-    if not inertial.installed():
-        raise RuntimeError("ACPv1: Inertial sensor '%s' is not plugged in (check its port)." % _ACP["names"]["inertial"])
+        print("ACPv1: no controller found. Driver control not started.")
+        return
 
-    # Calibration starts in start(); only wait here if it hasn't finished yet.
-    while inertial.is_calibrating():
-        wait(20, MSEC)
+    # Sensors are optional: warn and keep going. ASAP re-checks them while it runs.
+    if XOdom is None:
+        print("ACPv1: no Xodom found, using drive wheels for speed.")
+    if inertial is not None:
+        # Give a just-booted sensor a moment to show up, then let calibration finish.
+        t = 0
+        while not inertial.installed() and t < 1000:
+            wait(20, MSEC)
+            t += 20
+        if inertial.installed():
+            if not _ACP["calibrated"]:
+                inertial.calibrate()
+                _ACP["calibrated"] = True
+            t = 0
+            while inertial.is_calibrating() and t < 3000:
+                wait(20, MSEC)
+                t += 20
+        else:
+            print("ACPv1: inertial '%s' not plugged in, driving without it (check its port)." % _ACP["names"]["inertial"])
+    else:
+        print("ACPv1: no inertial found, driving without it.")
 
     print("Variable selection suscessful, starting ASAP with vars %s"%(_ACP["names"]))
 
@@ -123,13 +139,15 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
     print("ACPv1 found: %s"%(_acp_names))
 
     # Calibrate at program start (robot sitting still) instead of when driver control begins.
+    _acp_calibrated = False
     if _acp_inertial is not None and _acp_inertial.installed():
         _acp_inertial.calibrate()
+        _acp_calibrated = True
 
     _ACP.clear()
     _ACP.update({
         "LeftMotors": _acp_left, "RightMotors": _acp_right, "controller": _acp_controller,
-        "XOdom": _acp_xodom, "YOdom": _acp_yodom, "inertial": _acp_inertial, "names": _acp_names,
+        "XOdom": _acp_xodom, "YOdom": _acp_yodom, "inertial": _acp_inertial, "names": _acp_names, "calibrated": _acp_calibrated,
         "GearRatio": float(GearRatio), "Wheelsize_MM": float(Wheelsize_MM), "MotorMax_RPM": int(MotorMax_RPM),
         "OdomWheelSize_MM": float(OdomWheelSize_MM), "StickType": str(StickType).strip(),
     })
@@ -141,8 +159,8 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
         try:
             ACP_driver()
         except Exception as e:
+            # Logged to the SD card and console instead of crashing the program.
             _error_to_sd("ErrorACPDriver.txt", e)
-            raise e
 
     # Start the driver control and the autonomous function.
     comp=Competition(ACP_driver_handle, AtonFunc)

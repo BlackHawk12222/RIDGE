@@ -168,9 +168,28 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
     elif "SplitArcade" in StickType or "split_arcade" in StickType:
         StickUsed=3
     else:
-        raise ValueError("Invalid StickType. Must be 'Tank', 'Arcade', or 'SplitArcade'.")
+        print("ASAP: unknown StickType %s, using Tank" % StickType)
+        StickUsed=1
+
+    # Sensors are optional. A missing or unplugged Inertial / tracking wheel is
+    # replaced by the drive motors' own speeds, and re-checked every 0.5 s so a
+    # sensor that gets plugged back in (or finishes calibrating) is used again.
+    ImuOk = False
+    XOdomOk = False
+    YOdomOk = False
+    SensorCheck = 0
 
     while True:
+
+        if SensorCheck <= 0:
+            SensorCheck = 50
+            NewImu = Inertial is not None and Inertial.installed() and not Inertial.is_calibrating()
+            NewX = XOdom is not None and XOdom.installed()
+            NewY = YOdom is not None and YOdom.installed()
+            if NewImu != ImuOk or NewX != XOdomOk or NewY != YOdomOk:
+                print("ASAP sensors: inertial %s, Xodom %s, Yodom %s" % (NewImu, NewX, NewY))
+            ImuOk, XOdomOk, YOdomOk = NewImu, NewX, NewY
+        SensorCheck -= 1
 
         # Uses of time to get more accurate loops.
         StartTime=timer.time()
@@ -209,19 +228,36 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
         if -STICK_DEADBAND < LeftPos < STICK_DEADBAND:
             LeftPos = 0
 
-        # Turn rate from the gyro, rad/s, + = clockwise.
-        WMeas = math.radians(Inertial.gyro_rate(ZAXIS, VelocityUnits.DPS)) * GYRO_SIGN
+        ActualRightRPM = (RightMotor0Velocity_RPM + RightMotor1Velocity_RPM) / 2
+        ActualLeftRPM = (LeftMotor0Velocity_RPM + LeftMotor1Velocity_RPM) / 2
+
+        # Turn rate, rad/s, + = clockwise: gyro, or the wheel speed difference without one.
+        if ImuOk:
+            WMeas = math.radians(Inertial.gyro_rate(ZAXIS, VelocityUnits.DPS)) * GYRO_SIGN
+        else:
+            WMeas = (ActualLeftRPM - ActualRightRPM) * MpsPerRpm / (2.0 * HalfBEff)
 
         # Forward ground speed at robot center: IMU accel (fast) + tracking wheel (absolute).
         # The tracking wheel also sees rotation if it is off center, so take that out.
-        a_fwd = Inertial.acceleration(XAXIS) * 9.81 - 9.81 * math.sin(math.radians(Inertial.orientation(PITCH, DEGREES)))
-        TrueSpeedFilter.update(a_fwd, _rpm_to_wheel_speed_mps(XOdom.velocity(RPM), OdomWheelSize_MM) + WMeas * XOffM)
+        # Without a tracking wheel the drive wheels stand in (slip can't be seen then).
+        if ImuOk:
+            a_fwd = Inertial.acceleration(XAXIS) * 9.81 - 9.81 * math.sin(math.radians(Inertial.orientation(PITCH, DEGREES)))
+        else:
+            a_fwd = 0.0
+        if XOdomOk:
+            VMeas = _rpm_to_wheel_speed_mps(XOdom.velocity(RPM), OdomWheelSize_MM) + WMeas * XOffM
+        else:
+            VMeas = (ActualLeftRPM + ActualRightRPM) / 2.0 * MpsPerRpm
+        TrueSpeedFilter.update(a_fwd, VMeas)
         TrueSpeed = TrueSpeedFilter
 
         # Sideways speed at robot center. The accelerometer also feels the turn
         # (v * w), so take that out. With no horizontal wheel the filter leaks to 0.
-        a_lat = Inertial.acceleration(YAXIS) * 9.81 * YACCEL_SIGN - TrueSpeed * WMeas
-        if YOdom is not None:
+        if ImuOk:
+            a_lat = Inertial.acceleration(YAXIS) * 9.81 * YACCEL_SIGN - TrueSpeed * WMeas
+        else:
+            a_lat = 0.0
+        if YOdomOk:
             LatSpeedFilter.update(a_lat, _rpm_to_wheel_speed_mps(YOdom.velocity(RPM), OdomWheelSize_MM) * YODOM_SIGN - WMeas * YOffM)
         else:
             LatSpeedFilter.update(a_lat, 0.0)
@@ -230,9 +266,6 @@ def _run(LeftMotorList: list[Motor], RightMotorList: list[Motor], GearRatio: flo
         # Calculate the requested and actual RPMs for both sides of the drivetrain.
         RequestedRightRPM = RightPos * (MotorRpmMax / 100)
         RequestedLeftRPM = LeftPos * (MotorRpmMax / 100)
-
-        ActualRightRPM = (RightMotor0Velocity_RPM + RightMotor1Velocity_RPM) / 2
-        ActualLeftRPM = (LeftMotor0Velocity_RPM + LeftMotor1Velocity_RPM) / 2
 
         if RightPos == 0 and LeftPos == 0:
             # Sticks centered: stop, no turn hold (keeps the motors quiet at rest).
