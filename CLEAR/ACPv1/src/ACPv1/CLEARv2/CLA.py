@@ -1406,23 +1406,20 @@ class Archive:
                 with open("Log.csv", "wb") as f:
                     copy(t, f)
 
-            with open(HIST, "r+b") as h:
+            # "rb" only: the V5 SD card does not support "r+b" (OSError 5), so the
+            # header is always rewritten through the temp file.
+            with open(HIST, "rb") as h:
                 first=h.readline()
-                new_header=b"%-20d\n" % (int(first) + archived)
-                in_place=len(first) == len(new_header)
-                if in_place:
-                    h.seek(0)
-                    h.write(new_header)
+            new_header=b"%-20d\n" % (int(first) + archived)
 
-            if not in_place:
-                with open(HIST, "rb") as h:
-                    h.readline()
-                    with open(TMP, "wb") as t:
-                        t.write(new_header)
-                        copy(h, t)
-                with open(TMP, "rb") as t:
-                    with open(HIST, "wb") as h:
-                        copy(t, h)
+            with open(HIST, "rb") as h:
+                h.readline()
+                with open(TMP, "wb") as t:
+                    t.write(new_header)
+                    copy(h, t)
+            with open(TMP, "rb") as t:
+                with open(HIST, "wb") as h:
+                    copy(t, h)
 
             brain.sdcard.savefile(TMP)  # Empty temp.tmp so it does not hold SD space.
             buf=None
