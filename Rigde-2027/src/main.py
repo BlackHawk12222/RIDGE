@@ -478,7 +478,7 @@ class robot():
         grabber.set(True)
         wait(100, MSEC)
 
-        liftGroup.spin_to_position(700, DEGREES, 100, PERCENT, False)
+        liftGroup.spin_to_position(400, DEGREES, 100, PERCENT, False)
         Claw.spin_to_position(190, DEGREES)
 
         while not liftGroup.is_done():
@@ -525,7 +525,7 @@ class robot():
         grabber.set(True)
         wait(100, MSEC)
 
-        liftGroup.spin_to_position(700, DEGREES, 100, PERCENT, False)
+        liftGroup.spin_to_position(400, DEGREES, 100, PERCENT, False)
         Claw.spin_to_position(205, DEGREES)
         wait(500, MSEC)
 
@@ -1829,18 +1829,64 @@ def auto() -> None:
     """
 
     # color = Thread( color_switching )
-    AIM = AIMDrive()
-
+    wait(2,SECONDS)
     global MyColor, Auto_Side
     #Auto_Side
     Inertial_.reset_heading()
     intakeLift.set(False)
-    wait(0.5,SECONDS)
-    pid_drive(-200)
-    pid_drive(-150)
-    pid_turn(90)
-    K56721.clawUp()
-    pid_drive(-250)
+    wait(0.2,SECONDS)
+
+    pid_drive(-200,500)
+    pid_drive(-180,500)
+    pid_turn(90,1000)
+
+    Claw.set_velocity(100,PERCENT)
+    Claw.spin_to_position(200,DEGREES)
+    liftGroup.spin_to_position(-300,DEGREES,100,PERCENT,False)
+
+    pid_drive(-310,500)
+    wait(0.2,SECONDS)
+    grabber.set(False)
+
+    #====================================ABOVE WORKS
+
+    wait(0.3,SECONDS)
+    liftGroup.spin_to_position(0,DEGREES,100,PERCENT,False)
+    pid_drive(120,500)
+    pid_turn(25,1000)
+    Claw.spin_to_position(190,DEGREES,100,PERCENT,False)
+    pid_drive(-490,500)
+    wait(0.2,SECONDS)
+    liftGroup.spin_to_position(-435,DEGREES,100,PERCENT)
+    wait(0.1,SECONDS)
+    grabber.set(True)
+    wait(0.1,SECONDS)
+    liftGroup.spin_to_position(425,DEGREES,100,PERCENT,False)
+    pid_turn(167,1000)
+    pid_drive(-230,500)
+    wait(0.1,SECONDS)
+    liftGroup.spin_to_position(400,DEGREES,100,PERCENT,False)
+    grabber.set(False)
+    wait(0.2,SECONDS)
+    liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
+    liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+    pid_drive(200,500)
+    pid_turn(116,1000)
+    pid_drive(-640,1000)
+    wait(0.2,SECONDS)
+    liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
+    wait(0.1,SECONDS)
+    grabber.set(True)
+    wait(0.1,SECONDS)
+    liftGroup.spin_to_position(1050,DEGREES,100,PERCENT,False)
+    pid_turn(255,1000)
+    pid_drive(-230,500)
+    liftGroup.spin_to_position(1000,DEGREES,100,PERCENT,False)
+    grabber.set(False)
+    wait(0.3,SECONDS)
+    liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
+    liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+    pid_drive(200,500)
 def driver():
     """
     Driver Control init.
@@ -1878,3 +1924,20 @@ else:
     controller_1.rumble("_-_")
 
     comp = Competition(driver,auto)
+
+# while not setUp:
+#     wait(5, MSEC)
+# def countdown_auto(s=5):
+#     seconds = s
+#     for SEC in range(seconds):
+#         brain.screen.clear_screen()
+#         brain.screen.set_cursor(1, 1)
+#         brain.screen.print("Auto starting in ", seconds)
+#         brain.screen.render()
+#         wait(1, SECONDS)
+#         seconds-=1
+
+
+# if RunAuto:
+#     countdown_auto()
+#     auto()
