@@ -1790,7 +1790,7 @@ def lift_distance_loop() -> None:
     global liftUp, Loading
 
     while True:
-        if LiftDistance.object_distance(MM) < 95 and intakeLift.status:
+        if LiftDistance.object_distance(MM) < 95 and intakeLift.status and comp.is_driver_control():
             Loading = True
             intakeLift.set(False)
 
