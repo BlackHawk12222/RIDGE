@@ -1828,22 +1828,7 @@ def lift_distance_loop() -> None:
             
         wait(20, MSEC)
 
-#Activate auto program; currently, this actually runs in ACPv1
-def auto() -> None:
-    """
-    Aton script used in the Auto period.
-    
-    ### Args:
-    None;
-
-    ### Returns:
-    None;
-    """
-
-    # color = Thread( color_switching )
-    wait(2,SECONDS)
-    global MyColor, Auto_Side
-    #Auto_Side
+def leftAuto():
     Inertial_.reset_heading()
     intakeLift.set(False)
     wait(0.2,SECONDS)
@@ -1859,8 +1844,6 @@ def auto() -> None:
     pid_drive(-310,500)
     wait(0.2,SECONDS)
     grabber.set(False)
-
-    #====================================ABOVE WORKS
 
     wait(0.3,SECONDS)
     liftGroup.spin_to_position(0,DEGREES,100,PERCENT,False)
@@ -1899,6 +1882,135 @@ def auto() -> None:
     liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
     liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
     pid_drive(200,500)
+
+def skillAuto():
+    Inertial_.reset_heading()
+    intakeLift.set(False)
+    wait(0.2,SECONDS)
+
+    pid_drive(-200,500)
+    pid_drive(-180,500)
+    pid_turn(90,1000)
+
+    Claw.set_velocity(100,PERCENT)
+    Claw.spin_to_position(200,DEGREES)
+    liftGroup.spin_to_position(-300,DEGREES,100,PERCENT,False)
+
+    pid_drive(-310,500)
+    wait(0.2,SECONDS)
+    grabber.set(False)
+
+    wait(0.3,SECONDS)
+    liftGroup.spin_to_position(0,DEGREES,100,PERCENT,False)
+    pid_drive(120,500)
+    pid_turn(25,1000)
+    Claw.spin_to_position(190,DEGREES,100,PERCENT,False)
+    pid_drive(-490,500)
+    wait(0.2,SECONDS)
+    liftGroup.spin_to_position(-435,DEGREES,100,PERCENT)
+    wait(0.1,SECONDS)
+    grabber.set(True)
+    wait(0.1,SECONDS)
+    liftGroup.spin_to_position(425,DEGREES,100,PERCENT,False)
+    pid_turn(167,1000)
+    pid_drive(-230,500)
+    wait(0.1,SECONDS)
+    liftGroup.spin_to_position(400,DEGREES,100,PERCENT,False)
+    grabber.set(False)
+    wait(0.2,SECONDS)
+    liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
+    liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+    pid_drive(200,500)
+    pid_turn(116,1000)
+    pid_drive(-640,1000)
+    wait(0.2,SECONDS)
+    liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
+    wait(0.1,SECONDS)
+    grabber.set(True)
+    wait(0.1,SECONDS)
+    liftGroup.spin_to_position(1050,DEGREES,100,PERCENT,False)
+    pid_turn(255,1000)
+    pid_drive(-230,500)
+    liftGroup.spin_to_position(1000,DEGREES,100,PERCENT,False)
+    grabber.set(False)
+    wait(0.3,SECONDS)
+    liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
+    liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+    pid_drive(200,500)
+#Activate auto program; currently, this actually runs in ACPv1
+def auto() -> None:
+    """
+    Aton script used in the Auto period.
+    
+    ### Args:
+    None;
+
+    ### Returns:
+    None;
+    """
+
+    global MyColor, Auto_Side
+    #Auto_Side
+
+    if Auto_Side == "left":
+        leftAuto()
+    elif Auto_Side == "right":
+        pass
+    elif Auto_Side == "skills":
+        skillAuto()
+    # Inertial_.reset_heading()
+    # intakeLift.set(False)
+    # wait(0.2,SECONDS)
+
+    # pid_drive(-200,500)
+    # pid_drive(-180,500)
+    # pid_turn(90,1000)
+
+    # Claw.set_velocity(100,PERCENT)
+    # Claw.spin_to_position(200,DEGREES)
+    # liftGroup.spin_to_position(-300,DEGREES,100,PERCENT,False)
+
+    # pid_drive(-310,500)
+    # wait(0.2,SECONDS)
+    # grabber.set(False)
+
+    # wait(0.3,SECONDS)
+    # liftGroup.spin_to_position(0,DEGREES,100,PERCENT,False)
+    # pid_drive(120,500)
+    # pid_turn(25,1000)
+    # Claw.spin_to_position(190,DEGREES,100,PERCENT,False)
+    # pid_drive(-490,500)
+    # wait(0.2,SECONDS)
+    # liftGroup.spin_to_position(-435,DEGREES,100,PERCENT)
+    # wait(0.1,SECONDS)
+    # grabber.set(True)
+    # wait(0.1,SECONDS)
+    # liftGroup.spin_to_position(425,DEGREES,100,PERCENT,False)
+    # pid_turn(167,1000)
+    # pid_drive(-230,500)
+    # wait(0.1,SECONDS)
+    # liftGroup.spin_to_position(400,DEGREES,100,PERCENT,False)
+    # grabber.set(False)
+    # wait(0.2,SECONDS)
+    # liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
+    # liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+    # pid_drive(200,500)
+    # pid_turn(116,1000)
+    # pid_drive(-640,1000)
+    # wait(0.2,SECONDS)
+    # liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
+    # wait(0.1,SECONDS)
+    # grabber.set(True)
+    # wait(0.1,SECONDS)
+    # liftGroup.spin_to_position(1050,DEGREES,100,PERCENT,False)
+    # pid_turn(255,1000)
+    # pid_drive(-230,500)
+    # liftGroup.spin_to_position(1000,DEGREES,100,PERCENT,False)
+    # grabber.set(False)
+    # wait(0.3,SECONDS)
+    # liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
+    # liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+    # pid_drive(200,500)
 def driver():
     """
     Driver Control init.
