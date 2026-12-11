@@ -660,6 +660,7 @@ class MotorTicks:
         self.Xrelease = True
         self.Uprelease = True
         self.leftRelease = False
+        self.Arelease = True
         pass
 
     def lift_tick(self) -> None:
@@ -804,6 +805,21 @@ class MotorTicks:
             else:
                 ACPv1.stop_recording()
 
+    def skillrun(self):
+            """
+            Tick in loop for activating the skills auto duuring driver control.
+    
+            ### Args:
+            None;
+    
+            ### Returns:
+            None;
+            """
+    
+            if controller_1.buttonA.pressing():
+                if self.Arelease:
+                    self.Arelease = False
+                    skillAuto()
 
 class MC:
     """Motor config to find all motors and get there port numbers."""
@@ -1753,6 +1769,7 @@ def liftTick_callback() -> None:
         MT.clawTick()
         MT.resetTick()
         # MT.forceGrabberTick()
+        #MT.skillrun()
 
 # Event activation
 
@@ -1882,6 +1899,7 @@ def leftAuto():
     liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
     liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
     pid_drive(200,500)
+    Claw.spin_to_position(-20,DEGREES,100,PERCENT,False)
 
 def skillAuto():
     Inertial_.reset_heading()
@@ -1937,6 +1955,7 @@ def skillAuto():
     liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
     liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
     pid_drive(200,500)
+    Claw.spin_to_position(-20,DEGREES,100,PERCENT,False)
 #Activate auto program; currently, this actually runs in ACPv1
 def auto() -> None:
     """
@@ -1958,59 +1977,61 @@ def auto() -> None:
         pass
     elif Auto_Side == "skills":
         skillAuto()
-    # Inertial_.reset_heading()
-    # intakeLift.set(False)
-    # wait(0.2,SECONDS)
+    else:
+        Inertial_.reset_heading()
+        intakeLift.set(False)
+        wait(0.2,SECONDS)
 
-    # pid_drive(-200,500)
-    # pid_drive(-180,500)
-    # pid_turn(90,1000)
+        pid_drive(-200,500)
+        pid_drive(-180,500)
+        pid_turn(90,1000)
 
-    # Claw.set_velocity(100,PERCENT)
-    # Claw.spin_to_position(200,DEGREES)
-    # liftGroup.spin_to_position(-300,DEGREES,100,PERCENT,False)
+        Claw.set_velocity(100,PERCENT)
+        Claw.spin_to_position(200,DEGREES)
+        liftGroup.spin_to_position(-300,DEGREES,100,PERCENT,False)
 
-    # pid_drive(-310,500)
-    # wait(0.2,SECONDS)
-    # grabber.set(False)
+        pid_drive(-310,500)
+        wait(0.2,SECONDS)
+        grabber.set(False)
 
-    # wait(0.3,SECONDS)
-    # liftGroup.spin_to_position(0,DEGREES,100,PERCENT,False)
-    # pid_drive(120,500)
-    # pid_turn(25,1000)
-    # Claw.spin_to_position(190,DEGREES,100,PERCENT,False)
-    # pid_drive(-490,500)
-    # wait(0.2,SECONDS)
-    # liftGroup.spin_to_position(-435,DEGREES,100,PERCENT)
-    # wait(0.1,SECONDS)
-    # grabber.set(True)
-    # wait(0.1,SECONDS)
-    # liftGroup.spin_to_position(425,DEGREES,100,PERCENT,False)
-    # pid_turn(167,1000)
-    # pid_drive(-230,500)
-    # wait(0.1,SECONDS)
-    # liftGroup.spin_to_position(400,DEGREES,100,PERCENT,False)
-    # grabber.set(False)
-    # wait(0.2,SECONDS)
-    # liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
-    # liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
-    # pid_drive(200,500)
-    # pid_turn(116,1000)
-    # pid_drive(-640,1000)
-    # wait(0.2,SECONDS)
-    # liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
-    # wait(0.1,SECONDS)
-    # grabber.set(True)
-    # wait(0.1,SECONDS)
-    # liftGroup.spin_to_position(1050,DEGREES,100,PERCENT,False)
-    # pid_turn(255,1000)
-    # pid_drive(-230,500)
-    # liftGroup.spin_to_position(1000,DEGREES,100,PERCENT,False)
-    # grabber.set(False)
-    # wait(0.3,SECONDS)
-    # liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
-    # liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
-    # pid_drive(200,500)
+        wait(0.3,SECONDS)
+        liftGroup.spin_to_position(0,DEGREES,100,PERCENT,False)
+        pid_drive(120,500)
+        pid_turn(25,1000)
+        Claw.spin_to_position(190,DEGREES,100,PERCENT,False)
+        pid_drive(-490,500)
+        wait(0.2,SECONDS)
+        liftGroup.spin_to_position(-435,DEGREES,100,PERCENT)
+        wait(0.1,SECONDS)
+        grabber.set(True)
+        wait(0.1,SECONDS)
+        liftGroup.spin_to_position(425,DEGREES,100,PERCENT,False)
+        pid_turn(167,1000)
+        pid_drive(-230,500)
+        wait(0.1,SECONDS)
+        liftGroup.spin_to_position(400,DEGREES,100,PERCENT,False)
+        grabber.set(False)
+        wait(0.2,SECONDS)
+        liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
+        liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+        pid_drive(200,500)
+        pid_turn(116,1000)
+        pid_drive(-640,1000)
+        wait(0.2,SECONDS)
+        liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
+        wait(0.1,SECONDS)
+        grabber.set(True)
+        wait(0.1,SECONDS)
+        liftGroup.spin_to_position(1050,DEGREES,100,PERCENT,False)
+        pid_turn(255,1000)
+        pid_drive(-230,500)
+        liftGroup.spin_to_position(1000,DEGREES,100,PERCENT,False)
+        grabber.set(False)
+        wait(0.3,SECONDS)
+        liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
+        liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
+        pid_drive(200,500)
+        Claw.spin_to_position(-20,DEGREES,100,PERCENT,False)
 def driver():
     """
     Driver Control init.
