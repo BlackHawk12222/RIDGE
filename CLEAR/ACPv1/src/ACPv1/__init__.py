@@ -1,7 +1,7 @@
 """Auto Configuration Package. Call start() and fill inputs."""
 
 from .ASAP import *
-from .CLEARv2 import *
+# from .CLEARv2 import *
 from vex import *
 import sys
 
@@ -117,7 +117,8 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
 
         if isinstance(_acp_obj, Controller):
             if "interface" in _acp_item.lower():
-                Thread(CLEARv2.ControllerInterface.start, [_acp_obj])  # type: ignore
+                # Thread(CLEARv2.ControllerInterface.start, [_acp_obj])  # type: ignore
+                pass
             elif _acp_controller is None:
                 _acp_controller=_acp_obj
                 _acp_names["controller"]=_acp_item
@@ -181,7 +182,8 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
 
     # Start the CLA thread for the CLEARv2 package.
     try:
-        cla=CLEARv2.CLA.CLAStart()
+        # cla=CLEARv2.CLA.CLAStart()
+        pass
     except Exception as e:
         _error_to_sd("ErrorCLA.txt", e)
 
@@ -189,20 +191,20 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
 
 record = False
 
-def _thread_handle_re(name, MainDict):
-    CLEARv2.RE.recording.start(MainDict, name)
+# def _thread_handle_re(name, MainDict):
+#     CLEARv2.RE.recording.start(MainDict, name)
 
-def start_recording(name, MainDict):
-    global record
-    record = True
-    Thread(lambda: _thread_handle_re(name, MainDict))
-    while record:
-        wait(100, MSEC)
+# def start_recording(name, MainDict):
+#     global record
+#     record = True
+#     Thread(lambda: _thread_handle_re(name, MainDict))
+#     while record:
+#         wait(100, MSEC)
 
-    CLEARv2.RE.recording.stop()
-    CLEARv2.RE.Encode.execute(name)
+#     CLEARv2.RE.recording.stop()
+#     CLEARv2.RE.Encode.execute(name)
 
-def stop_recording():
-    global record
-    record = False
+# def stop_recording():
+#     global record
+#     record = False
 

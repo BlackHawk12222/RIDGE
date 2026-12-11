@@ -1869,7 +1869,7 @@ if brain.sdcard.is_inserted():
     try:
         # Yodom (port 1) is this robot's FORWARD tracking wheel and Horzontal_rotation (port 2)
         # the sideways one, so they are passed in. 76.2 mm wheel = the 0.6646 mm/deg ODOM_loop uses.
-        comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 76.2, StickType = "Tank", AtonFunc = auto, XOdom = Yodom, YOdom = Horzontal_rotation)
+        comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 76.2, StickType = "Tank", AtonFunc = auto)
     except Exception as e:
         print(e)
         controller_1.rumble("_-_")
