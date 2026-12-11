@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">RIDGE practice-only control handoff</title>
+<desc id="desc">Old setup allowed PID and ASAP motor writes together. The rehearsal build gives one phase ownership at a time. Hold A for the bounded opener. Stop; release A and center sticks. Hold A again to drive through 60 total seconds. Let go to stop manual outputs; Y or field or switch detection aborts. Not for sanctioned matches.</desc>
+<defs>
+ <linearGradient id="bg" x2="0.95" y2="1"><stop stop-color="#101d27"/><stop offset="1" stop-color="#0a121a"/></linearGradient>
+ <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#aec5d8" stroke-opacity=".05"/></pattern>
+ <marker id="arrow" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5" fill="#758b9d"/></marker>
+ <marker id="hot" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5" fill="#ff997d"/></marker>
+ <style>
+ .t{font-family:'DejaVu Sans',sans-serif;fill:#ecf5fa}
+ .m{font-family:'DejaVu Sans Mono',monospace;fill:#aabccb;font-weight:700}
+ .n{fill:#b5c6d2}.dim{fill:#96abbc}
+ .l{stroke:#758b9d;stroke-width:2.7;fill:none;marker-end:url(#arrow)}
+ .s{font-size:21px}.bold{font-weight:700}
+ </style>
+</defs>
+<path d="M0 0h1600v1000H0z" fill="url(#bg)"/>
+<path d="M0 0h1600v1000H0z" fill="url(#grid)"/>
+<path d="M60 52h44m-44 8h28" stroke="#54d8ca" stroke-width="3"/>
+<text class="m" x="125" y="63" font-size="19" letter-spacing="2">RIDGE / V5 CONTROL FLOW</text>
+<text class="t bold" x="58" y="137" font-size="52">One owner at a time.</text>
+<text class="t n" x="61" y="182" font-size="25">How the 15-second opener hands off to your driver in the offline rehearsal build.</text>
+<rect x="1240" y="43" width="300" height="47" rx="9" fill="#2d251e" stroke="#e9b472" stroke-opacity=".72"/>
+<circle cx="1265" cy="66" r="5" fill="#f2bd7e"/>
+<text class="m" x="1280" y="73" font-size="18" style="fill:#ffd59c">PRACTICE ONLY</text>
+
+<rect x="60" y="224" width="1480" height="219" rx="16" fill="#121f2a" stroke="#304354"/>
+<text class="m" x="86" y="264" font-size="17" style="fill:#ffc3b2">01 / WHAT WENT WRONG</text>
+
+<rect x="90" y="295" width="270" height="54" rx="8" fill="#233242" stroke="#4d6478"/>
+<rect x="90" y="364" width="270" height="54" rx="8" fill="#34262b" stroke="#a87474"/>
+<text class="t bold s" x="111" y="329">PID auton routine</text>
+<text class="t bold s" x="111" y="399">ASAP driver loop</text>
+<path d="M375 322h51l55 35m-106 33h51l55-35" fill="none" stroke="#ff997d" stroke-width="3" marker-end="url(#hot)"/>
+<rect x="500" y="324" width="228" height="62" rx="10" fill="#36262c" stroke="#c58179"/>
+<text class="t bold" x="614" y="363" text-anchor="middle" font-size="20">Same drive motors</text>
+<path d="M750 278v138" stroke="#314457"/>
+<text class="t bold" x="798" y="334" font-size="28">A phase flag is not a motor lock.</text>
+<text class="t n s" x="800" y="369">ASAP kept writing while the auton routine was using the motors.</text>
+<text class="t n s" x="800" y="398">Driver mechanism tasks could also act during the opener.</text>
+
+<rect x="60" y="475" width="1480" height="365" rx="16" fill="#121f2a" stroke="#304354"/>
+<text class="m" x="86" y="514" font-size="17" style="fill:#80e6dc">02 / REHEARSAL SEQUENCE</text>
+<text class="m" x="1515" y="514" text-anchor="end" font-size="15">TIME FROM START  /  NOT TO SCALE</text>
+
+<rect x="90" y="565" width="220" height="188" rx="10" fill="#192835" stroke="#4d6478"/>
+<rect x="330" y="565" width="346" height="188" rx="10" fill="#322b20" stroke="#d7a25f"/>
+<rect x="696" y="565" width="316" height="188" rx="10" fill="#202d39" stroke="#718ca2"/>
+<rect x="1032" y="565" width="480" height="188" rx="10" fill="#152f33" stroke="#60c6bd"/>
+<path d="M312 615h14" class="l"/><path d="M678 615h14" class="l"/><path d="M1014 615h14" class="l"/>
+<text class="m" x="109" y="598" font-size="15">00 / READY</text>
+<text class="m" x="350" y="598" font-size="15" style="fill:#ffd59c">01 / 0 TO ≤15 SEC</text>
+<text class="m" x="716" y="598" font-size="15">02 / STOP AND RESET</text>
+<text class="m" x="1052" y="598" font-size="15" style="fill:#8ee8df">03 / UNTIL THE 60-SEC TOTAL LIMIT</text>
+<text class="t bold" x="109" y="635" font-size="25">Arm with A</text>
+<text class="t bold" x="350" y="635" font-size="26">PID only</text>
+<text class="t bold" x="716" y="635" font-size="26">Motors stopped</text>
+<text class="t bold" x="1052" y="635" font-size="26">Driver only</text>
+<text class="t n" x="109" y="670" font-size="19"><tspan>Offline. Start from</tspan><tspan x="109" dy="26">neutral; hold A.</tspan></text>
+<text class="t n" x="350" y="670" font-size="19"><tspan>Hold A while the existing opener</tspan><tspan x="350" dy="26">runs. Release A to stop early.</tspan><tspan x="350" dy="26">Otherwise, stop at finish or cap.</tspan></text>
+<text class="t n" x="716" y="670" font-size="19"><tspan>Let go of A and return</tspan><tspan x="716" dy="26">the sticks and controls</tspan><tspan x="716" dy="26">to neutral.</tspan></text>
+<text class="t n" x="1052" y="670" font-size="19"><tspan>Hold A again to enable manual outputs.</tspan><tspan x="1052" dy="26">Release A to pause. The clock keeps running.</tspan><tspan x="1052" dy="26">At 60 seconds, outputs stop.</tspan></text>
+
+<circle cx="99" cy="802" r="5" fill="#54d8ca"/>
+<text class="t n s" x="116" y="809">In this build, no ASAP or background task runs alongside the active phase.</text>
+
+<rect x="60" y="864" width="1480" height="60" rx="10" fill="#322329" stroke="#a87474"/>
+<text class="m" x="84" y="901" font-size="17" style="fill:#ffb49f">ABORT</text>
+<text class="t" x="180" y="902" font-size="21">Press Y, or detect field control / competition switch → stop outputs and end the rehearsal.</text>
+<path d="M60 950h1480" stroke="#304354"/>
+<text class="t dim" x="60" y="975" font-size="16">Tournament program unchanged. Not for official Driving Skills. Not yet verified on the physical robot.</text>
+</svg>

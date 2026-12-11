@@ -11,9 +11,12 @@
 from vex import *
 import math
 
+# This branch is an OFFLINE rehearsal build, never an event robot slot.
+OFFLINE_SKILLS_PRACTICE = True  # AI-assisted reference; student review required.
+
 brain = Brain()
 
-if brain.sdcard.is_inserted() and brain.sdcard.exists("ACPv1"):
+if not OFFLINE_SKILLS_PRACTICE and brain.sdcard.is_inserted() and brain.sdcard.exists("ACPv1"):
     import ACPv1
 
 class DigitalOutCustom():
@@ -255,18 +258,27 @@ GEAR_RATIO = 0.75          # wheel turns per motor turn (600 rpm -> 450 rpm)
 WHEEL_DIAMETER_MM = 69.85
 
 
-def pid_drive(target_MM, timeout_ms=3000):
+def pid_drive(target_MM, timeout_ms=3000, guard=None):
     """Drive forward target_MM using PID (negative = backward)."""
     global leftPower, rightPower, leftError, rightError
     left_pid.resetVars()
     right_pid.resetVars()
-    resetMotors(left_drive_smart, right_drive_smart)
+    if guard is None:
+        resetMotors(left_drive_smart, right_drive_smart)
+    else:
+        for motor in (left_drive_smart, right_drive_smart):
+            guard()
+            motor.set_position(0, DEGREES)
 
     wheel_circumference = WHEEL_DIAMETER_MM * math.pi
     target_degrees = (target_MM / wheel_circumference) * 360 / GEAR_RATIO
 
+    if guard is not None:
+        guard()
     timer = Timer()
     while timer.time(MSEC) < timeout_ms:
+        if guard is not None:
+            guard()
         leftError = target_degrees - left_drive_smart.position(DEGREES)
         rightError = target_degrees - right_drive_smart.position(DEGREES)
 
@@ -276,20 +288,32 @@ def pid_drive(target_MM, timeout_ms=3000):
         leftPower = max(-100, min(100, left_pid.calculate(leftError)))
         rightPower = max(-100, min(100, right_pid.calculate(rightError)))
 
+        if guard is not None:
+            guard()
         left_drive_smart.spin(FORWARD, leftPower/8.33, VOLT)
+        if guard is not None:
+            guard()
         right_drive_smart.spin(FORWARD, rightPower/8.33, VOLT)
         wait(20, MSEC)
 
+    if guard is not None:
+        guard()
     left_drive_smart.stop(BRAKE)
+    if guard is not None:
+        guard()
     right_drive_smart.stop(BRAKE)
 
 
-def pid_turn(target_heading, timeout_ms=2000):
+def pid_turn(target_heading, timeout_ms=2000, guard=None):
     """Turn to an absolute heading (0-360) using PID."""
     turn_pid.resetVars()
 
+    if guard is not None:
+        guard()
     timer = Timer()
     while timer.time(MSEC) < timeout_ms:
+        if guard is not None:
+            guard()
         error = target_heading - Inertial_.heading()
         if error > 180:
             error -= 360
@@ -300,11 +324,19 @@ def pid_turn(target_heading, timeout_ms=2000):
             break
 
         power = max(-100, min(100, turn_pid.calculate(error)))
+        if guard is not None:
+            guard()
         left_drive_smart.spin(FORWARD, power/8.33, VOLT)
+        if guard is not None:
+            guard()
         right_drive_smart.spin(REVERSE, power/8.33, VOLT)
         wait(20, MSEC)
 
+    if guard is not None:
+        guard()
     left_drive_smart.stop(BRAKE)
+    if guard is not None:
+        guard()
     right_drive_smart.stop(BRAKE)
 def create_file(filename):
     if brain.sdcard.exists(filename):
@@ -1756,8 +1788,9 @@ def liftTick_callback() -> None:
 
 # Event activation
 
-CC_display(CC_display_callback)
-lift_run(liftTick_callback)
+if not OFFLINE_SKILLS_PRACTICE:
+    CC_display(CC_display_callback)
+    lift_run(liftTick_callback)
 
 # add 15ms delay to make sure events are registered correctly.
 wait(15, MSEC)
@@ -1829,7 +1862,7 @@ def lift_distance_loop() -> None:
         wait(20, MSEC)
 
 #Activate auto program; currently, this actually runs in ACPv1
-def auto() -> None:
+def auto(practice=None) -> None:
     """
     Aton script used in the Auto period.
     
@@ -1840,65 +1873,83 @@ def auto() -> None:
     None;
     """
 
+    pause = wait
+    drive = pid_drive
+    turn = pid_turn
+    raw_claw = Claw.spin_to_position
+    raw_lift = liftGroup.spin_to_position
+    heading = Inertial_.reset_heading
+    set_intake = intakeLift.set
+    set_grab = grabber.set
+    set_claw_speed = Claw.set_velocity
+    if practice is not None:
+        pause, drive, turn = practice.pause, practice.drive, practice.turn
+        raw_claw = lambda *args: practice.move(Claw, *args)
+        raw_lift = lambda *args: practice.move(liftGroup, *args)
+        heading = lambda: practice.call(Inertial_.reset_heading)
+        set_intake = lambda value: practice.call(intakeLift.set, value)
+        set_grab = lambda value: practice.call(grabber.set, value)
+        set_claw_speed = lambda *args: practice.call(Claw.set_velocity, *args)
+
     # color = Thread( color_switching )
-    wait(2,SECONDS)
+    pause(2,SECONDS)
     global MyColor, Auto_Side
     #Auto_Side
-    Inertial_.reset_heading()
-    intakeLift.set(False)
-    wait(0.2,SECONDS)
+    heading()
+    set_intake(False)
+    pause(0.2,SECONDS)
 
-    pid_drive(-200,500)
-    pid_drive(-180,500)
-    pid_turn(90,1000)
+    drive(-200,500)
+    drive(-180,500)
+    turn(90,1000)
 
-    Claw.set_velocity(100,PERCENT)
-    Claw.spin_to_position(200,DEGREES)
-    liftGroup.spin_to_position(-300,DEGREES,100,PERCENT,False)
+    set_claw_speed(100,PERCENT)
+    raw_claw(200,DEGREES)
+    raw_lift(-300,DEGREES,100,PERCENT,False)
 
-    pid_drive(-310,500)
-    wait(0.2,SECONDS)
-    grabber.set(False)
+    drive(-310,500)
+    pause(0.2,SECONDS)
+    set_grab(False)
 
     #====================================ABOVE WORKS
 
-    wait(0.3,SECONDS)
-    liftGroup.spin_to_position(0,DEGREES,100,PERCENT,False)
-    pid_drive(120,500)
-    pid_turn(25,1000)
-    Claw.spin_to_position(190,DEGREES,100,PERCENT,False)
-    pid_drive(-490,500)
-    wait(0.2,SECONDS)
-    liftGroup.spin_to_position(-435,DEGREES,100,PERCENT)
-    wait(0.1,SECONDS)
-    grabber.set(True)
-    wait(0.1,SECONDS)
-    liftGroup.spin_to_position(425,DEGREES,100,PERCENT,False)
-    pid_turn(167,1000)
-    pid_drive(-230,500)
-    wait(0.1,SECONDS)
-    liftGroup.spin_to_position(400,DEGREES,100,PERCENT,False)
-    grabber.set(False)
-    wait(0.2,SECONDS)
-    liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
-    liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
-    pid_drive(200,500)
-    pid_turn(116,1000)
-    pid_drive(-640,1000)
-    wait(0.2,SECONDS)
-    liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
-    wait(0.1,SECONDS)
-    grabber.set(True)
-    wait(0.1,SECONDS)
-    liftGroup.spin_to_position(1050,DEGREES,100,PERCENT,False)
-    pid_turn(255,1000)
-    pid_drive(-230,500)
-    liftGroup.spin_to_position(1000,DEGREES,100,PERCENT,False)
-    grabber.set(False)
-    wait(0.3,SECONDS)
-    liftGroup.spin_to_position(1200,DEGREES,100,PERCENT)
-    liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
-    pid_drive(200,500)
+    pause(0.3,SECONDS)
+    raw_lift(0,DEGREES,100,PERCENT,False)
+    drive(120,500)
+    turn(25,1000)
+    raw_claw(190,DEGREES,100,PERCENT,False)
+    drive(-490,500)
+    pause(0.2,SECONDS)
+    raw_lift(-435,DEGREES,100,PERCENT)
+    pause(0.1,SECONDS)
+    set_grab(True)
+    pause(0.1,SECONDS)
+    raw_lift(425,DEGREES,100,PERCENT,False)
+    turn(167,1000)
+    drive(-230,500)
+    pause(0.1,SECONDS)
+    raw_lift(400,DEGREES,100,PERCENT,False)
+    set_grab(False)
+    pause(0.2,SECONDS)
+    raw_lift(700,DEGREES,100,PERCENT)
+    raw_lift(0,DEGREES,50,PERCENT,False)
+    drive(200,500)
+    turn(116,1000)
+    drive(-640,1000)
+    pause(0.2,SECONDS)
+    raw_lift(-425,DEGREES,100,PERCENT)
+    pause(0.1,SECONDS)
+    set_grab(True)
+    pause(0.1,SECONDS)
+    raw_lift(1050,DEGREES,100,PERCENT,False)
+    turn(255,1000)
+    drive(-230,500)
+    raw_lift(1000,DEGREES,100,PERCENT,False)
+    set_grab(False)
+    pause(0.3,SECONDS)
+    raw_lift(1200,DEGREES,100,PERCENT)
+    raw_lift(0,DEGREES,50,PERCENT,False)
+    drive(200,500)
 def driver():
     """
     Driver Control init.
@@ -1930,24 +1981,186 @@ def driver():
 #     global record
 #     record = False
 #PROGRAM RUN
-AIM = AIMDrive()
-K56721 = robot()
-grabber.set(True)
-intakeLift.set(True)
-PROG = Thread( prog_setup )
-VS = Thread( vs_setup )
-claw  = Thread( K56721.autoload )
-Thread( lift_distance_loop )
-if brain.sdcard.is_inserted():
-    failed = False
+if OFFLINE_SKILLS_PRACTICE:
+    from skills_practice import run as run_skills_practice, PracticeStop
+
+    class OpeningWindowEnded(Exception):
+        pass
+
+    class SkillsOpening:
+        def __init__(self, allowed):
+            self.allowed = allowed
+
+        def check(self):
+            if not self.allowed():
+                raise OpeningWindowEnded()
+
+        def call(self, action, *args):
+            self.check()
+            return action(*args)
+
+        def pause(self, duration, units=MSEC):
+            end = self.clock.time(MSEC) + duration * (1000 if units == SECONDS else 1)
+            while self.clock.time(MSEC) < end:
+                self.check()
+                remaining = end - self.clock.time(MSEC)
+                if remaining > 0:
+                    wait(max(1, int(min(10, remaining))), MSEC)
+            self.check()
+
+        def drive(self, distance, timeout):
+            pid_drive(distance, timeout, self.check)
+
+        def turn(self, degrees, timeout):
+            pid_turn(degrees, timeout, self.check)
+
+        def move(self, motor, target, units, speed=None, speed_units=PERCENT, wait_for_completion=True):
+            self.check()
+            if speed is None:
+                speed = 100  # this route sets claw velocity to 100 before its implicit-speed move
+            motor.spin_to_position(target, units, speed, speed_units, False)
+            if not wait_for_completion:
+                return
+            deadline = self.clock.time(MSEC) + 2500
+            while True:
+                self.check()
+                if motor.is_done() and abs(motor.position(units) - target) <= 10:
+                    return
+                if self.clock.time(MSEC) >= deadline:
+                    raise PracticeStop("mechanism did not reach target")
+                wait(10, MSEC)
+
+    class SkillsRobot:
+        def __init__(self):
+            # Real competition callbacks are deliberately inert in this build.
+            self.field = Competition(lambda: None, lambda: None)
+            self.clock = Timer()
+            self.up_down = False
+            self.x_down = False
+
+        def field_connected(self):
+            return self.field.is_field_control() or self.field.is_competition_switch()
+
+        def now(self):
+            return self.clock.time(MSEC)
+
+        def sleep(self, ms):
+            wait(ms, MSEC)
+
+        def deadman(self):
+            return controller_1.buttonA.pressing()
+
+        def abort_pressed(self):
+            return controller_1.buttonY.pressing()
+
+        def neutral(self):
+            c = controller_1
+            return max(abs(c.axis2.position()), abs(c.axis3.position())) <= 5 and not any(
+                b.pressing() for b in (c.buttonL1, c.buttonL2, c.buttonR1, c.buttonR2, c.buttonUp,
+                                       c.buttonDown, c.buttonLeft, c.buttonRight, c.buttonB, c.buttonX))
+
+        def stop(self):
+            # Preserve pneumatics on stop: do not drop a held object or alter clearance.
+            stopped = True
+            for group, mode in ((left_drive_smart, BRAKE), (right_drive_smart, BRAKE),
+                                (liftGroup, HOLD), (Claw, HOLD), (Intake, BRAKE)):
+                try:
+                    group.stop(mode)
+                except Exception as err:
+                    stopped = False
+                    print("Stop command failed:", err)
+            if not stopped:
+                raise PracticeStop("an actuator did not accept stop")
+
+        def phase(self, name):
+            print("Offline Skills phase:", name, self.now(), "ms since setup")
+
+        def opening(self, allowed):
+            window = SkillsOpening(allowed)
+            window.clock = self.clock
+            try:
+                auto(window)
+            except OpeningWindowEnded:
+                pass
+
+        def manual_tick(self, allowed):
+            c = controller_1
+
+            def write(action, *args):
+                if allowed():
+                    action(*args)
+                else:
+                    # Invalidate all earlier outputs if a stop signal appears during a tick.
+                    self.stop()
+                    raise PracticeStop("manual enable lost during tick")
+
+            # No autoload, hard-stop claw reset, sensor lift, or ASAP writers in rehearsal.
+            for group, axis in ((left_drive_smart, c.axis3), (right_drive_smart, c.axis2)):
+                pos = axis.position()
+                if abs(pos) <= 5:
+                    write(group.stop, BRAKE)
+                else:
+                    write(group.spin, FORWARD, pos * .35, PERCENT)
+            if c.buttonL1.pressing() != c.buttonL2.pressing():
+                write(liftGroup.spin, FORWARD if c.buttonL1.pressing() else REVERSE, 30, PERCENT)
+            else:
+                write(liftGroup.stop, HOLD)
+            if c.buttonR1.pressing() != c.buttonR2.pressing():
+                write(Intake.spin, FORWARD if c.buttonR1.pressing() else REVERSE, 60, PERCENT)
+            else:
+                write(Intake.stop)
+            if c.buttonDown.pressing() != c.buttonRight.pressing():
+                write(Claw.spin, FORWARD if c.buttonDown.pressing() else REVERSE, 25, PERCENT)
+            else:
+                write(Claw.stop, HOLD)
+            up = c.buttonUp.pressing()
+            x = c.buttonX.pressing()
+            if up and not self.up_down:
+                write(intakeLift.set, not intakeLift.status)
+            if x and not self.x_down:
+                write(grabber.set, not grabber.status)
+            self.up_down, self.x_down = up, x
+
+    rehearsal = SkillsRobot()
     try:
-        comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 50.8, StickType = "Tank", AtonFunc = auto)
-    except Exception as e:
-        print(e)
+        # Wait for the IMU with no motion and a bounded setup time.
+        if rehearsal.field_connected() or rehearsal.abort_pressed():
+            raise PracticeStop("disconnect field/switch and restart for practice")
+        Inertial_.calibrate()
+        started = rehearsal.now()
+        while Inertial_.is_calibrating():
+            if rehearsal.field_connected() or rehearsal.abort_pressed() or rehearsal.now() - started >= 6000:
+                raise PracticeStop("setup canceled or IMU calibration timed out")
+            rehearsal.sleep(10)
+        brain.screen.clear_screen()
+        brain.screen.print("OFFLINE SKILLS PRACTICE")
+        brain.screen.next_row()
+        brain.screen.print("Release A, then hold A to run; Y aborts")
+        print("Offline skills result:", run_skills_practice(rehearsal))
+    except Exception as err:
+        print("Offline skills stopped:", err)
+    finally:
+        rehearsal.stop()
+
+else:
+    AIM = AIMDrive()
+    K56721 = robot()
+    grabber.set(True)
+    intakeLift.set(True)
+    PROG = Thread( prog_setup )
+    VS = Thread( vs_setup )
+    claw  = Thread( K56721.autoload )
+    Thread( lift_distance_loop )
+    if brain.sdcard.is_inserted():
+        failed = False
+        try:
+            comp=ACPv1.start(GearRatio = 0.75, Wheelsize_MM = 69.85, MotorMax_RPM = 600, OdomWheelSize_MM = 50.8, StickType = "Tank", AtonFunc = auto)
+        except Exception as e:
+            print(e)
+            controller_1.rumble("_-_")
+
+            comp = Competition(driver,auto)
+    else:
         controller_1.rumble("_-_")
 
         comp = Competition(driver,auto)
-else:
-    controller_1.rumble("_-_")
-
-    comp = Competition(driver,auto)
