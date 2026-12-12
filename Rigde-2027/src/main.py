@@ -1771,6 +1771,8 @@ def liftTick_callback() -> None:
         # MT.forceGrabberTick()
         #MT.skillrun()
 
+        wait(10, MSEC)   # always yield so drive and other threads can run (field control starts disabled)
+
 # Event activation
 
 CC_display(CC_display_callback)
