@@ -176,6 +176,7 @@ def start(GearRatio, Wheelsize_MM, MotorMax_RPM, OdomWheelSize_MM, StickType="Ta
         except Exception as e:
             # Logged to the SD card and console instead of crashing the program.
             _error_to_sd("ErrorACPDriver.txt", e)
+            raise e
 
     # Start the driver control and the autonomous function.
     comp=Competition(ACP_driver_handle, AtonFunc)
