@@ -1941,7 +1941,7 @@ def rightAuto():
     liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
     liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
     pid_drive(200,500)
-    pid_turn(224,1000)
+    pid_turn(244,1000)
     pid_drive(-640,1000)
     wait(0.2,SECONDS)
     liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
