@@ -1,0 +1,11 @@
+{
+  "description": "main_ridge.py: pick left / red / no ACP, then answer 'Run auto?' with yes. Shows what auto() really does with the DriveTrain settings in the code.",
+  "run_ms": 16000,
+  "touch": [
+    {"t": 4000, "x": 150, "y": 150},
+    {"t": 4600, "x": 150, "y": 150},
+    {"t": 5200, "x": 260, "y": 150},
+    {"t": 5800, "x": 150, "y": 150}
+  ],
+  "competition": [{"t": 0, "mode": "driver"}]
+}

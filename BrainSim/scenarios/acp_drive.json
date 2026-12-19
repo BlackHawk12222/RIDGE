@@ -1,0 +1,9 @@
+{
+  "description": "main_clear.py (ACPv1 + ASAP): full forward, half turn, stop. Checks the ASAP NLADRC speed loop and the Kalman filters.",
+  "run_ms": 9000,
+  "controller": [
+    {"t": 3000, "input": "axis3", "value": 100}, {"t": 3000, "input": "axis2", "value": 100},
+    {"t": 5000, "input": "axis3", "value": 50},  {"t": 5000, "input": "axis2", "value": -50},
+    {"t": 6000, "input": "axis3", "value": 0},   {"t": 6000, "input": "axis2", "value": 0}
+  ]
+}

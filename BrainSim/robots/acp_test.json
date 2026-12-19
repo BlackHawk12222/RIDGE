@@ -1,0 +1,76 @@
+{
+  "name": "ACPv1 / ASAP test robot (RidgePy/py/main_clear.py)",
+  "program": "../../RidgePy/py/main_clear.py",
+  "notes": [
+    "Same drive as Ridge. Xodom (PORT5) is a 2 in (50.8 mm) forward tracking wheel, as in ACPv1.start(OdomWheelSize_MM=50.8).",
+    "A partner controller is connected because main_clear.py names one controller_interface (that starts CLEAR's controller interface).",
+    "sdcard.folders: ACPv1 writes into ACPv1/Config and ACPv1/Data but the firmware cannot create folders, so they must already exist on the real SD card. The simulator creates them on the simulated card."
+  ],
+  "drive": {
+    "left": [
+      -19,
+      -20
+    ],
+    "right": [
+      17,
+      18
+    ],
+    "wheel_diameter_mm": 69.85,
+    "gear_ratio": 0.75,
+    "track_width_mm": 330.2,
+    "tau_s": 0.25,
+    "size_mm": [
+      420,
+      420
+    ]
+  },
+  "ports": {
+    "5": {
+      "type": "rotation",
+      "tracking": {
+        "axis": "forward",
+        "wheel_diameter_mm": 50.8,
+        "offset_mm": 0
+      }
+    },
+    "7": {
+      "type": "imu"
+    },
+    "17": {
+      "type": "motor",
+      "gear": 6
+    },
+    "18": {
+      "type": "motor",
+      "gear": 6
+    },
+    "19": {
+      "type": "motor",
+      "gear": 6
+    },
+    "20": {
+      "type": "motor",
+      "gear": 6
+    }
+  },
+  "partner_controller": true,
+  "start": {
+    "x": 0,
+    "y": -1200,
+    "heading": 0
+  },
+  "sdcard": {
+    "inserted": true,
+    "dir": "../sdcard/acp",
+    "libraries": [
+      "../../RidgePy/py"
+    ],
+    "folders": [
+      "ACPv1/Config",
+      "ACPv1/Data"
+    ]
+  },
+  "competition": {
+    "mode": "none"
+  }
+}

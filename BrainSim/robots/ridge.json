@@ -1,0 +1,138 @@
+{
+  "name": "Ridge competition robot (RidgePy/py/main_ridge.py)",
+  "program": "../../RidgePy/py/main_ridge.py",
+  "notes": [
+    "Ports and gearsets are copied from main_ridge.py.",
+    "Drive: 2.75 in (69.85 mm) wheels, wheel rpm = motor rpm x 0.75, 13 in track width (from ACPv1.start and the DriveTrain line). Check these against the real robot.",
+    "Tracking wheels: 76.16 mm wheels match the 0.66463 mm/deg constant in ODOM_loop. The two sideways offsets are placeholders chosen so the xScale = 0.36 in offset_accommodation() is exactly right; measure the real ones.",
+    "Negative drive ports mean the shaft turns backwards when the wheel drives forward (that is why the code reverses the left motors).",
+    "Hard stops (travel_deg, physical shaft degrees from power-on) are guesses: lift 15/16 about 900 deg, claw 10 about 320 deg. liftTwo is reversed in code, so its physical range is negative.",
+    "sdcard.folders: ACPv1 writes into ACPv1/Config and ACPv1/Data but the firmware cannot create folders, so they must already exist on the real SD card. The simulator creates them on the simulated card."
+  ],
+  "drive": {
+    "left": [
+      -19,
+      -20
+    ],
+    "right": [
+      17,
+      18
+    ],
+    "wheel_diameter_mm": 69.85,
+    "gear_ratio": 0.75,
+    "track_width_mm": 330.2,
+    "tau_s": 0.25,
+    "size_mm": [
+      420,
+      420
+    ]
+  },
+  "ports": {
+    "1": {
+      "type": "rotation",
+      "tracking": {
+        "axis": "forward",
+        "wheel_diameter_mm": 76.16,
+        "offset_mm": 0
+      }
+    },
+    "2": {
+      "type": "rotation",
+      "tracking": {
+        "axis": "sideways",
+        "wheel_diameter_mm": 76.16,
+        "offset_mm": -100
+      }
+    },
+    "14": {
+      "type": "rotation",
+      "tracking": {
+        "axis": "sideways",
+        "wheel_diameter_mm": 76.16,
+        "offset_mm": 177.8
+      }
+    },
+    "4": {
+      "type": "optical"
+    },
+    "5": {
+      "type": "motor",
+      "gear": 18
+    },
+    "6": {
+      "type": "distance",
+      "mount": {
+        "x": 0,
+        "y": 210,
+        "angle": 0
+      }
+    },
+    "7": {
+      "type": "imu"
+    },
+    "8": {
+      "type": "motor",
+      "gear": 18
+    },
+    "10": {
+      "type": "motor",
+      "gear": 18,
+      "travel_deg": [
+        -40,
+        320
+      ]
+    },
+    "15": {
+      "type": "motor",
+      "gear": 6,
+      "travel_deg": [
+        -20,
+        900
+      ]
+    },
+    "16": {
+      "type": "motor",
+      "gear": 6,
+      "travel_deg": [
+        -900,
+        20
+      ]
+    },
+    "17": {
+      "type": "motor",
+      "gear": 6
+    },
+    "18": {
+      "type": "motor",
+      "gear": 6
+    },
+    "19": {
+      "type": "motor",
+      "gear": 6
+    },
+    "20": {
+      "type": "motor",
+      "gear": 6
+    }
+  },
+  "start": {
+    "x": 0,
+    "y": -1200,
+    "heading": 0
+  },
+  "objects": [],
+  "sdcard": {
+    "inserted": true,
+    "dir": "../sdcard/ridge",
+    "libraries": [
+      "../../RidgePy/py"
+    ],
+    "folders": [
+      "ACPv1/Config",
+      "ACPv1/Data"
+    ]
+  },
+  "competition": {
+    "mode": "none"
+  }
+}

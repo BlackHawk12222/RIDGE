@@ -1,0 +1,21 @@
+{
+  "description": "main_ridge.py: tap through the start menus (left side, red, no ACP, no auto), then drive, turn, run the autoloader (A), lift (L1), intake (R1), claw (X) and the intake lift (Up).",
+  "run_ms": 22000,
+  "touch": [
+    {"t": 4000, "x": 150, "y": 150},
+    {"t": 4600, "x": 150, "y": 150},
+    {"t": 5200, "x": 260, "y": 150},
+    {"t": 5800, "x": 260, "y": 150}
+  ],
+  "controller": [
+    {"t": 10000, "input": "axis3", "value": 100}, {"t": 10000, "input": "axis2", "value": 100},
+    {"t": 11500, "input": "axis3", "value": 60},  {"t": 11500, "input": "axis2", "value": -60},
+    {"t": 12300, "input": "axis3", "value": 0},   {"t": 12300, "input": "axis2", "value": 0},
+    {"t": 13000, "input": "a", "value": 1},       {"t": 13200, "input": "a", "value": 0},
+    {"t": 16000, "input": "l1", "value": 1},      {"t": 17000, "input": "l1", "value": 0},
+    {"t": 17000, "input": "r1", "value": 1},      {"t": 18000, "input": "r1", "value": 0},
+    {"t": 18500, "input": "x", "value": 1},       {"t": 18700, "input": "x", "value": 0},
+    {"t": 19500, "input": "up", "value": 1},      {"t": 19700, "input": "up", "value": 0}
+  ],
+  "competition": [{"t": 0, "mode": "driver"}]
+}

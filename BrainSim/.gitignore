@@ -1,0 +1,4 @@
+# The simulated SD cards are written by programs while they run.
+sdcard/
+__pycache__/
+*.pyc
