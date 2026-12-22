@@ -189,6 +189,7 @@ X_assist_Current = 0
 xScale = 0
 X_diff_scaled = 0
 LiftVelocity = 0
+memory_height = 0
 Auto_Side = "right"
 setUp = False
 """Bool to check if robot setup is done."""
@@ -549,6 +550,31 @@ class robot():
 
         Claw.spin_to_position(300,DEGREES)
 
+    def set_memory_height(self, height: int):
+        global memory_height
+        memory_height = height
+
+    def memory_height(self):
+        global memory_height
+        liftGroup.set_velocity(100,PERCENT)
+        self.set_memory_height(memory_height+850)
+        liftGroup.spin_to_position(memory_height, DEGREES)
+
+    def runAutoHeight(self):
+        buttonReset = False
+        while True:
+            if controller_1.buttonA.pressing():
+                if buttonReset:
+                    buttonReset = False
+                    self.memory_height()
+            else: 
+                buttonReset = True
+            wait(10, MSEC)
+
+
+        
+    
+
 class display():
     """Brain.screen Atrabutes and common code functions."""
 
@@ -636,20 +662,7 @@ class display():
             self.BO.screen.draw_rectangle(x + border / 2, y + border / 2 + (height - height * (percent / 100)), width, height * (percent / 100))
         self.BO.screen.set_fill_color(Color.TRANSPARENT)
 
-    def printMotors(self) -> None:
-        """
-        Prints all motors in motors list.
 
-        ### Args:
-        None;
-
-        ### Returns:
-        None;
-        """
-
-        for i in range(len(motorNames)):
-            self.BO.screen.print("%d %s %s %d" %(motorPorts[i], motorNames[i], motors[i].temperature(PERCENT)))
-            self.BO.screen.next_row()
             
 class MotorTicks:
     """Ticks for Misc. funtions with Motors in loops."""
@@ -821,251 +834,11 @@ class MotorTicks:
                     self.Arelease = False
                     skillAuto()
 
-class MC:
-    """Motor config to find all motors and get there port numbers."""
-    
-    def MotorConfig(self) -> None:
-        """
-        Finds and stores all motors configured.
-        
-        ### Args:
-        None;
 
-        ### Returns:
-        None;
-        """
-
-        global motors, motorNames
-        data = dir()
-
-        for item in data:
-            try:
-                itemType = str(type(eval(item)))
-            except NameError:
-                continue
-            if itemType == "<class 'motor'>":
-                motorNames.append(item)
-                motors.append(eval(item))
-                motorPorts.append(self.getMotorPort(eval(item)))
-
-    def getMotorPort(self, motor: Motor) -> int:
-        """
-        Finds and stores all motors configured.
-        
-        ### Args:
-        motor = Motor;
-
-        ### Returns:
-        int;
-        """
-        
-        for port in range(Ports.PORT1, Ports.PORT20):
-            m=Motor(port)
-            if m.installed:
-                if m.power(PowerUnits.WATT) == motor.power(PowerUnits.WATT):
-                    return(port)
-                
-        return -1
-
-class AIMDrive():
-    """Accurate Inertial Movement"""
-    def set_velocity(self, side: str, velocity: float) -> None:
-        """
-        Set the drivetrain velocity for the individual sides of the drivetrain; useful for turning.
-
-        ### Args:
-        side = str;
-        velocity = float;
-
-        ### Returns:
-        None;
-        """
-
-        if side.lower() == "left":
-            left_drive_smart.set_velocity(velocity, PERCENT)
-        elif side.lower() == "right":
-            right_drive_smart.set_velocity(velocity, PERCENT)
-        else:
-            left_drive_smart.set_velocity(velocity, PERCENT)
-            right_drive_smart.set_velocity(velocity, PERCENT)
-
-    def resetDrivetrain(self):
-        """
-        Finds and stores all motors configured.
-        
-        ### Args:
-        None;
-
-        ### Returns:
-        None;
-        """
-
-        right_drive_smart.set_velocity(100, PERCENT)
-        left_drive_smart.set_velocity(100, PERCENT)
-        left_drive_smart.stop()
-        right_drive_smart.stop()
-
-    def AIM_drive(self, mm: int, driveVelocity: int, err: float = 0.0) -> None:
-        """
-        Accurate Inertial Movement main function to drive a distance.
-
-        ### Args:
-        mm = int;
-        driveVelocity = int;
-        err = float : 0.0;
-
-        ### Returns:
-        None;
-        """
-
-        mmToDeg = (mm / ((69.85 * 3.14159) / 360)) / 0.75
-        err = 0
-
-        left_drive_smart.set_position(0, DEGREES)
-        right_drive_smart.set_position(0, DEGREES)
-        Inertial_.set_rotation(0, DEGREES)
-        left_drive_smart.spin_for(mmToDeg, DEGREES)
-        right_drive_smart.spin_for(mmToDeg, DEGREES)
-
-        while True:
-            err = Inertial_.rotation() * 0.5
-            left_drive_smart.set_velocity(driveVelocity - err, PERCENT)
-            right_drive_smart.set_velocity(driveVelocity + err, PERCENT)
-
-            if math.fabs(mm-right_drive_smart.position(DEGREES)) < 5:
-                self.resetDrivetrain()
-                break
-
-    def AIM_turn(self, d: float, v: int = 100, p: float = 0.7) -> None:
-        """
-        Accurate Inertial Movement main function to turn to a heading.
-
-        ### Args:
-        d = float;
-        v = int : 100;
-        p = float : 0.7;
-
-        ### Returns:
-        None;
-        """
-        deg = d
-        vel = v
-        pro = p
-        err = 0
-
-        temp = 0
-        
-        Inertial_.set_rotation(0)
-        rot = Inertial_.rotation()
-        err = deg - rot
-        while not math.fabs(err) < 5:
-            rot = Inertial_.rotation()
-            controller_1.screen.clear_row(3)
-
-
-            if rot > temp:
-                temp = rot
-            controller_1.screen.print(rot,"  ",temp)
-            
-            
-            
-            err = deg - rot
-
-            drivetrain.set_turn_velocity(err*pro,PERCENT)
-
-            if math.fabs(err/pro) < 5:
-                drivetrain.set_turn_velocity(6)
-
-            elif err/pro > vel:
-                drivetrain.set_turn_velocity(vel)
-
-            
-            if err < 0:
-                drivetrain.turn(LEFT)
-            else:
-                drivetrain.turn(RIGHT)
-            wait(10,MSEC)
-        drivetrain.stop()
 
 def clamp(val,low,high):
     return(max(low,min(val,high)))
-# class BarColor():
-#     def Check_for_bar(self) -> None:
-#         """
-#         Checks if an object (the control bar) is close enough. If it is, check to see if it's our own color, and activate the spin command.
-        
-#         ### Args:
-#         None;
 
-#         ### Returns:
-#         None;
-#         """
-
-#         self.check_dist()
-
-#         if Dist < 240:
-#             self.check_color_redundancy()
-        
-#         self.spin_motor()
-
-#     def check_dist(self) -> None:
-#         """
-#         Used in Check_for_bar(): initializes Color_flips to 0(do not spin), then records the distance to the object.
-        
-#         ### Args:
-#         None;
-
-#         ### Returns:
-#         None;
-#         """
-
-#         global Dist, Color_Flips
-
-#         Color_Flips = 0
-
-#         Dist = DistanceSensor.object_distance(MM)
-
-#     def check_color_redundancy(self) -> None:
-#         """
-#         Used in Check_for_bar(): sets Color_flips to 1(spin motor), then checks to see if the detected object is our color. If it is, set Color_flips to 0(do not spin).
-        
-#         ### Args:
-#         None;
-
-#         ### Returns:
-#         None;
-#         """
-        
-#         global Color_Flips
-#         Color_Flips = 1
-
-#         if ColorSensor.color() == Color.BLUE and MyColor == "blue" or ColorSensor.color() == Color.RED and MyColor == "red":
-#             Color_Flips = 0
-
-#     def spin_motor(self) -> None:
-#         """
-#         Spins Bar_Switcher if Color_fips is 1(spin motor). Continues to do so until distance is too far away(robot has moved away) or color is correct.
-        
-#         ### Args:
-#         None;
-
-#         ### Returns:
-#         None;
-#         """
-
-#         while Color_Flips == 1:
-
-#             Bar_Switcher.spin_for(FORWARD, 100, DEGREES)
-#             wait(0.15, SECONDS)
-
-#             self.check_dist()
-
-#             if Dist < 240:
-#                 self.check_color_redundancy()
-
-#         Bar_Switcher.stop()
-
-# colorBar = BarColor()
 
 # APF SCRIPTS
 
@@ -1423,7 +1196,6 @@ def prog_setup() -> None:
 
     #create the display object for the brain
     screen = display(brain)
-    mc=MC()
     #main loop; eventually motor and sensor stats will be here, as well as data bars
     Horizontal_AID.set_position(0,DEGREES)
     Horzontal_rotation.set_position(0,DEGREES)
@@ -1573,69 +1345,6 @@ def bootAnim() -> None:
     while brain.screen.pressing():
         wait(5, MSEC)
 
-    while True:
-        #draw color selection buttons. Refer to side selection button drawing for how this works.
-        brain.screen.clear_screen()
-        brain.screen.set_cursor(1, 1)
-
-        brain.screen.print("Pick Red/Blue")
-        
-        brain.screen.set_pen_color(Color.RED)
-        brain.screen.set_fill_color(Color.TRANSPARENT)
-        
-        draw_button(100, 100, 100, 100)
-        
-        if button_pressed == 1:
-            MyColor = "red"
-            break
-        
-        brain.screen.set_pen_color(Color.BLUE)
-        brain.screen.set_fill_color(Color.TRANSPARENT)
-        
-        draw_button(210, 100, 100, 100)
-        
-        if button_pressed == 1:
-            MyColor = "blue"
-            break
-        
-        brain.screen.render()
-        wait(5, MSEC)
-        #clear the brain screen and wait until it's not being pressed before moving on to color selection. This avoids having problems with a single touch registering both side and color
-    
-    brain.screen.clear_screen()
-    while brain.screen.pressing():
-        wait(5, MSEC)
-    if brain.sdcard.is_inserted():
-        while True:
-            #draw color selection buttons. Refer to side selection button drawing for how this works.
-            brain.screen.clear_screen()
-            brain.screen.set_cursor(1, 1)
-
-            brain.screen.print("use ACP?")
-            
-            brain.screen.set_pen_color(Color.CYAN)
-            brain.screen.set_fill_color(Color.TRANSPARENT)
-            
-            draw_button(100, 100, 100, 100)
-            
-            if button_pressed == 1:
-                UseACP = True
-                break
-            
-            brain.screen.set_pen_color(Color.RED)
-            brain.screen.set_fill_color(Color.TRANSPARENT)
-            
-            draw_button(210, 100, 100, 100)
-            
-            if button_pressed == 1:
-                UseACP = False
-                break
-            
-            brain.screen.render()
-            wait(5, MSEC)
-    if not comp.is_field_control():
-        while brain.screen.pressing():
-            wait(5, MSEC)
         while True:
             #draw color selection buttons. Refer to side selection button drawing for how this works.
             brain.screen.clear_screen()
@@ -1768,8 +1477,6 @@ def liftTick_callback() -> None:
         MT.grabberTick()
         MT.clawTick()
         MT.resetTick()
-        # MT.forceGrabberTick()
-        #MT.skillrun()
 
 # Event activation
 
@@ -1939,7 +1646,7 @@ def rightAuto():
     liftGroup.spin_to_position(700,DEGREES,100,PERCENT)
     liftGroup.spin_to_position(0,DEGREES,50,PERCENT,False)
     pid_drive(200,500)
-    pid_turn(224,1000)
+    pid_turn(244,1000)
     pid_drive(-640,1000)
     wait(0.2,SECONDS)
     liftGroup.spin_to_position(-425,DEGREES,100,PERCENT)
@@ -2130,6 +1837,7 @@ intakeLift.set(True)
 PROG = Thread( prog_setup )
 VS = Thread( vs_setup )
 claw  = Thread( K56721.autoload )
+memory = Thread( K56721.runAutoHeight )
 Thread( lift_distance_loop )
 if brain.sdcard.is_inserted():
     failed = False
